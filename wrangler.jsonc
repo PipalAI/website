@@ -1,0 +1,13 @@
+// Cloudflare Workers config. This Worker has no script. It serves the built site in dist/
+// as static assets. Build first with `pnpm build`, then deploy with `wrangler deploy`.
+{
+  "name": "pipal-website",
+  "compatibility_date": "2026-12-02",
+  "assets": {
+    "directory": "./dist",
+    // A path that matches no file gets the site's 404.html, with a 404 status.
+    "not_found_handling": "404-page"
+  },
+  // Attach www.pipalai.org to the Worker. Cloudflare creates the DNS record on deploy.
+  "routes": [{ "pattern": "www.pipalai.org", "custom_domain": true }]
+}
