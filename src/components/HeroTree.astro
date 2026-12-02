@@ -1,4 +1,5 @@
 ---
+import { links } from '../data/site';
 import {
   crownLeaf, crownRib, joints, leftLeaf, leftRib,
   rightLeaf, rightRib, rootLines, trunk
@@ -92,7 +93,7 @@ const leaves = [
     </div>
   </div>
   <figcaption class="wrap">
-    <i lang="la">Ficus religiosa</i>
+    <a href={links.peepal}>sacred fig</a>
     <span>Small above ground, deep below</span>
     <span class="visually-hidden mobile-key">The leaves represent the Svelte workspace. The trunk is one Node.js process. The roots are Pi Durable and one SQLite file.</span>
   </figcaption>
@@ -158,7 +159,7 @@ const leaves = [
     color: var(--ink-soft);
     font: 500 var(--text-micro)/1.5 var(--font-ui);
   }
-  figcaption i { font: italic 400 var(--text-small)/1.5 var(--font-body); }
+  figcaption a { font: 400 var(--text-small)/1.5 var(--font-body); }
   .mobile-key { display: none; }
   @media (max-width: 78rem) {
     .notes, .leaders { display: none; }
