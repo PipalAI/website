@@ -67,7 +67,6 @@ const { roots } = growRoots({
       </table>
     </div>
     <div class="root-links">
-      <a class="button primary" href={links.piDurable}><Icon name="github" size={19} /> Pi Durable on GitHub</a>
       <a class="more" href={chapter('what-pi-gives-you')}>What Pi gives you, in the book <Icon name="arrow" size={17} /></a>
     </div>
   </div>
@@ -153,13 +152,7 @@ const { roots } = growRoots({
   }
   tbody td:last-child { padding-inline-end: 0; }
   .mobile-label { display: none; }
-  .root-links {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-5) var(--space-6);
-    margin-top: var(--space-6);
-  }
+  .root-links { display: flex; margin-top: var(--space-6); }
   @media (max-width: 48rem) {
     .root-plate svg { left: auto; right: -7%; width: min(61vw, 22rem); opacity: .31; }
     .earth .section-head { max-width: none; }
