@@ -1,0 +1,435 @@
+---
+import Icon from './Icon.astro';
+import { chapter } from '../data/site';
+import { crownLeaf, leftLeaf, rightLeaf, trunk } from '../lib/logo';
+
+const lanes = [
+  {
+    label: 'Browser tab',
+    color: 'var(--layer-browser)',
+    icon: 'M3 5h18v14H3z M3 9h18 M6 7h2',
+  },
+  {
+    label: 'Pipal process',
+    color: 'var(--layer-server)',
+    icon: [crownLeaf, trunk, leftLeaf, rightLeaf].join(' '),
+    logo: true,
+  },
+  {
+    label: 'SQLite',
+    color: 'var(--layer-store)',
+    icon: 'M4 6c0-4 16-4 16 0s-16 4-16 0z M4 6v11c0 4 16 4 16 0V6 M4 11.5c0 4 16 4 16 0',
+  },
+];
+
+type State = 'on' | 'event' | 'ends' | 'off' | 'starts';
+type Lane = 1 | 2 | 3;
+interface Step {
+  title: string;
+  caption: string;
+  // Browser tab, Pipal process, SQLite, in grid order.
+  states: [State, State, State];
+  transfer?: { from: Lane; to: Lane; label: string };
+}
+
+const steps: Step[] = [
+  {
+    title: 'Send',
+    caption: 'You press Send. The browser posts your message.',
+    states: ['event', 'on', 'on'],
+    transfer: { from: 1, to: 2, label: 'message' },
+  },
+  {
+    title: 'Commit',
+    caption: 'Pipal saves the message, the work to answer it, and a deadline in one write. Then it returns the receipt.',
+    states: ['on', 'event', 'event'],
+    transfer: { from: 2, to: 3, label: 'commit' },
+  },
+  {
+    title: 'Stream',
+    caption: 'The reply reaches your tab as server-sent events.',
+    states: ['event', 'on', 'on'],
+    transfer: { from: 2, to: 1, label: 'reply' },
+  },
+  {
+    title: 'Close the tab',
+    caption: 'The stream ends. The run belongs to the server, so it keeps going.',
+    states: ['ends', 'on', 'on'],
+  },
+  {
+    title: 'Kill the process',
+    caption: 'The server dies mid-reply. The message and its task are still in SQLite.',
+    states: ['off', 'ends', 'on'],
+  },
+  {
+    title: 'Restart',
+    caption: 'Pi Durable finds the unfinished task. If the run has time and retries left, it sends the model request again.',
+    states: ['off', 'starts', 'event'],
+    transfer: { from: 3, to: 2, label: 'unfinished task' },
+  },
+  {
+    title: 'Come back',
+    caption: 'Open the chat. A fresh snapshot shows the finished answer.',
+    states: ['starts', 'on', 'on'],
+    transfer: { from: 2, to: 1, label: 'snapshot' },
+  },
+];
+
+const cell = (step: number, lane: number) => `--step:${step}; --lane:${lane}`;
+---
+
+<section id="durable" class="section wrap" aria-labelledby="durable-heading">
+  <header class="section-head">
+    <div>
+      <div class="eyebrow">Durable by default</div>
+      <h2 id="durable-heading">Your conversation outlives the tab and the process.</h2>
+    </div>
+    <p>Pipal writes your message to disk before it replies. The message, the work to answer it, and its deadline go into SQLite in one commit. After that, the browser can leave and the server can stop.</p>
+  </header>
+
+  <figure class="plate" aria-labelledby="durable-caption">
+    <figcaption>
+      <span id="durable-caption">One message through a restart</span>
+      <span class="key" aria-hidden="true">
+        <span><i class="mark event"></i>Event</span>
+        <span><i class="mark ends"></i>Stops</span>
+        <span><i class="off-sample"></i>Offline</span>
+        <span><i class="mark starts"></i>Resumes</span>
+      </span>
+    </figcaption>
+
+    <div class="timeline" data-durable-timeline>
+      {lanes.map((lane, i) => (
+        <span aria-hidden="true" class="lane-label" style={`${cell(0, i + 1)}; color:${lane.color}`}>
+          <svg viewBox={lane.logo ? '0 0 80 80' : '0 0 24 24'} width="19" height="19"
+            fill={lane.logo ? 'currentColor' : 'none'} stroke={lane.logo ? 'none' : 'currentColor'}
+            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d={lane.icon} />
+          </svg>
+          {lane.label}
+        </span>
+      ))}
+      <span class="time-label" aria-hidden="true" style={cell(0, 4)}>Time <Icon name="arrow" size={16} /></span>
+
+      {steps.map(({ states, transfer }, i) => (
+        <>
+          <span aria-hidden="true" class="guide" style={cell(i + 1, 1)}></span>
+          {states.map((state, j) => (
+            <span aria-hidden="true" class="track" data-state={state} style={`${cell(i + 1, j + 1)}; color:${lanes[j].color}`}>
+              {state !== 'on' && state !== 'off' && <i class:list={['mark', state]}></i>}
+            </span>
+          ))}
+          {transfer && (
+            <span aria-hidden="true" class="transfer" style={cell(i + 1, Math.min(transfer.from, transfer.to))}>
+              <i class:list={['arrow', { reverse: transfer.from > transfer.to }]}></i>
+              <span class="payload">{transfer.label}</span>
+            </span>
+          )}
+        </>
+      ))}
+
+      <ol class="step-list" role="list">
+        {steps.map(({ title, caption, transfer }, i) => (
+          <li class="step" style={cell(i + 1, 4)}>
+            <div aria-hidden="true" class="step-meta">
+              <span class="number">{String(i + 1).padStart(2, '0')}</span>
+              {transfer && <span class="mobile-payload">{transfer.label}</span>}
+            </div>
+            <h3>{title}</h3>
+            <p>{caption}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </figure>
+
+  <div class="evidence">
+    <p>Pipal's test suite kills the host during model calls and tool calls to check this.</p>
+    <a class="more" href={chapter('durable-by-default')}>Durable by default, in the book <Icon name="arrow" size={17} /></a>
+  </div>
+</section>
+
+<style>
+  .plate {
+    --plate-inset: clamp(1rem, 2vw, 1.75rem);
+    margin: var(--space-6) 0 0;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-m);
+    background: var(--paper-raised);
+  }
+  figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    padding: var(--space-4) var(--plate-inset);
+    border-bottom: 1px solid var(--rule);
+    font: 450 var(--text-h3)/1.25 var(--font-display);
+    letter-spacing: var(--tracking-display);
+  }
+  .key, .key > span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .key {
+    flex-wrap: wrap;
+    column-gap: var(--space-4);
+    color: var(--ink-soft);
+    font: 450 var(--text-micro)/1.4 var(--font-ui);
+    letter-spacing: normal;
+  }
+  .mark {
+    position: relative;
+    z-index: 1;
+    display: inline-block;
+    flex: none;
+    width: 0.72rem;
+    height: 0.72rem;
+  }
+  .mark.event, .mark.starts {
+    border: 2px solid currentColor;
+    border-radius: var(--radius-pill);
+  }
+  .mark.event {
+    width: 0.62rem;
+    height: 0.62rem;
+    background: currentColor;
+  }
+  .mark.starts, .mark.ends { background: var(--paper-raised); }
+  .mark.ends::before, .mark.ends::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 115%;
+    height: 2px;
+    background: currentColor;
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+  .mark.ends::after { transform: translate(-50%, -50%) rotate(-45deg); }
+  .off-sample { width: 1.15rem; border-top: 2px dotted currentColor; }
+
+  /* Time is the column axis until seven captions no longer fit across. */
+  .timeline {
+    --lane-pitch: 3.25rem;
+    --station: var(--space-3);
+    --trace-width: 2px;
+    --reveal-from: inset(-1px 100% -1px 0);
+    display: grid;
+    isolation: isolate;
+    grid-template-columns: max-content repeat(7, minmax(0, 1fr));
+    grid-template-rows: repeat(3, var(--lane-pitch)) auto;
+    padding: var(--space-5) var(--plate-inset) var(--space-6);
+  }
+  .lane-label, .time-label, .guide, .track, .transfer, .step {
+    grid-column: calc(var(--step) + 1);
+    grid-row: var(--lane);
+    min-inline-size: 0;
+  }
+  .lane-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-inline-end: var(--space-4);
+    font: 600 var(--text-ui)/1.35 var(--font-ui);
+  }
+  .lane-label svg { flex: none; }
+  .guide {
+    grid-row: 1 / 4;
+    margin-inline-start: var(--station);
+    margin-block-start: calc(var(--lane-pitch) / 2);
+    border-inline-start: 1px dashed var(--rule);
+  }
+  .track { position: relative; }
+  .track::before, .track::after {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    border-top: var(--trace-width) solid currentColor;
+    translate: 0 -50%;
+  }
+  .track::before { display: none; border-top-style: dotted; opacity: 0.42; }
+  .track:is([data-state='off'], [data-state='ends'], [data-state='starts'])::before { display: block; }
+  .track[data-state='off']::after { display: none; }
+  .track[data-state='ends']::after { right: calc(100% - var(--station)); }
+  .track[data-state='starts']::after { left: var(--station); }
+  .track .mark { position: absolute; left: var(--station); top: 50%; translate: -50% -50%; }
+
+  .transfer {
+    position: relative;
+    grid-row: var(--lane) / span 2;
+    align-self: center;
+    display: flex;
+    align-items: center;
+    height: calc(var(--lane-pitch) - 1.05rem);
+    margin-left: var(--station);
+    color: var(--ink-soft);
+    font: 450 var(--text-micro)/1.2 var(--font-mono);
+  }
+  .arrow {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 1px;
+    background: currentColor;
+    translate: -50% 0;
+  }
+  .arrow::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 0.34rem;
+    height: 0.34rem;
+    border-right: 1px solid currentColor;
+    border-bottom: 1px solid currentColor;
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .arrow.reverse { rotate: 180deg; }
+  .payload { padding-inline: var(--space-2) var(--space-1); }
+
+  .step-list { display: contents; list-style: none; }
+  .time-label, .step-meta {
+    padding-block-start: var(--space-3);
+    color: var(--ink-faint);
+    font: 500 var(--text-micro)/1.4 var(--font-mono);
+  }
+  .time-label {
+    display: flex;
+    align-self: start;
+    align-items: center;
+    gap: var(--space-2);
+    border-top: 1px solid var(--rule);
+  }
+  .step {
+    padding-inline-start: var(--station);
+    border-top: 1px solid var(--rule);
+  }
+  .step-meta { display: flex; align-items: center; gap: var(--space-2); }
+  .number { color: var(--accent); }
+  .mobile-payload { display: none; }
+  .step h3 {
+    margin-block: var(--space-2) var(--space-1);
+    font-size: clamp(1.05rem, 1.35vw, 1.25rem);
+    line-height: 1.2;
+  }
+  .step p {
+    margin: 0;
+    padding-inline-end: var(--space-2);
+    color: var(--ink-soft);
+    font: 400 var(--text-ui)/1.5 var(--font-ui);
+  }
+  .evidence {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-5);
+    margin-block-start: var(--space-5);
+  }
+  .evidence p { margin: 0; color: var(--ink-soft); font-size: var(--text-small); }
+
+  @media (min-width: 64rem) {
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: end;
+      column-gap: var(--space-8);
+      max-width: none;
+    }
+    .section-head h2 { margin-bottom: 0; }
+  }
+
+  @media (width < 64rem) {
+    .timeline {
+      --lane-pitch: clamp(1.5rem, 7vw, 4.25rem);
+      --station: calc(var(--space-4) + 0.52rem);
+      --label-pitch: 1.55rem;
+      --reveal-from: inset(0 -1px 100% -1px);
+      grid-template-columns: repeat(3, var(--lane-pitch)) minmax(0, 1fr);
+      grid-template-rows: calc(var(--label-pitch) * 3) repeat(7, auto);
+      padding-block: var(--space-4);
+    }
+    .lane-label, .time-label, .guide, .track, .transfer, .step {
+      grid-column: var(--lane);
+      grid-row: calc(var(--step) + 1);
+    }
+    /* The three elbow leaders turn the row labels into upright column labels. */
+    .lane-label {
+      --offset: calc((var(--lane) - 1) * var(--label-pitch));
+      position: relative;
+      grid-column: var(--lane) / -1;
+      align-items: flex-start;
+      padding: var(--offset) 0 0 calc((4 - var(--lane)) * var(--lane-pitch) + var(--space-3));
+    }
+    .lane-label::before {
+      content: '';
+      position: absolute;
+      inset: calc(var(--offset) + 0.6rem) auto 0 calc(var(--lane-pitch) / 2 - var(--trace-width) / 2);
+      width: calc((3.5 - var(--lane)) * var(--lane-pitch) + var(--space-1));
+      border-inline-start: var(--trace-width) solid currentColor;
+      border-block-start: 1px solid currentColor;
+      border-start-start-radius: var(--radius-s);
+    }
+    .time-label, .guide, .payload { display: none; }
+    .track::before, .track::after {
+      inset: 0 auto 0 50%;
+      border-top: 0;
+      border-inline-start: var(--trace-width) solid currentColor;
+      translate: -50% 0;
+    }
+    .track::before { border-inline-start-style: dotted; }
+    .track[data-state='ends']::after { right: auto; bottom: calc(100% - var(--station)); }
+    .track[data-state='starts']::after { left: 50%; top: var(--station); }
+    .track .mark { left: 50%; top: var(--station); }
+    .transfer {
+      grid-column: var(--lane) / span 2;
+      align-self: start;
+      justify-self: center;
+      margin: var(--station) 0 0;
+      width: calc(var(--lane-pitch) - 0.9rem);
+      height: 1px;
+    }
+    .arrow { inset: 0; width: auto; translate: 0 -50%; }
+    .arrow::after {
+      inset: 50% 0 auto auto;
+      transform: translateY(-50%) rotate(-45deg);
+    }
+    .step {
+      margin-inline-start: var(--space-3);
+      padding: var(--space-4) 0;
+    }
+    .step-meta { padding: 0; }
+    .mobile-payload { display: inline; font-family: var(--font-ui); }
+    .step h3 { margin: var(--space-1) 0; font-size: var(--text-h3); }
+    .step p { max-width: 48ch; padding-inline-end: 0; font-size: var(--text-small); }
+    .step:last-child { padding-bottom: var(--space-2); }
+  }
+
+  @media screen and (prefers-reduced-motion: no-preference) {
+    [data-draw='waiting'] :is(.track, .transfer) { visibility: hidden; }
+    [data-draw='drawn'] :is(.track, .transfer) {
+      animation: trace var(--dur) linear backwards;
+      animation-delay: calc((var(--step) - 1) * var(--dur));
+    }
+    @keyframes trace {
+      from { clip-path: var(--reveal-from); }
+      to { clip-path: inset(-1px); }
+    }
+  }
+</style>
+
+<script>
+  const timeline = document.querySelector<HTMLElement>('[data-durable-timeline]');
+  if (timeline && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    timeline.dataset.draw = 'waiting';
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        timeline.dataset.draw = 'drawn';
+        observer.disconnect();
+      }
+    });
+    observer.observe(timeline);
+  }
+</script>

@@ -1,0 +1,113 @@
+/* Element defaults and the few classes every section shares. */
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  scroll-behavior: smooth;
+  scroll-padding-block-start: var(--space-6);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  font: var(--text-body)/var(--leading-body) var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--link); text-underline-offset: 0.18em; text-decoration-thickness: 0.055em; }
+a:hover { text-decoration-thickness: 0.11em; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 2px; }
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-optical-sizing: auto;
+  letter-spacing: var(--tracking-display);
+  line-height: 1.12;
+  margin: 0;
+  text-wrap: balance;
+}
+h2 { font-size: var(--text-h2); line-height: 1.08; }
+h3 { font-size: var(--text-h3); }
+p { margin-block: 0 var(--space-4); text-wrap: pretty; }
+img, svg { max-inline-size: 100%; vertical-align: middle; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+code, kbd, pre { font-family: var(--font-mono); font-size: var(--text-code); }
+::selection { background: var(--accent-soft); }
+
+.wrap {
+  width: min(100% - 2 * var(--gutter), var(--page-w));
+  margin-inline: auto;
+}
+.eyebrow {
+  margin: 0;
+  color: var(--accent);
+  font: 650 var(--text-micro)/1.45 var(--font-ui);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+}
+.visually-hidden, .skip-link:not(:focus) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.skip-link:focus {
+  position: fixed;
+  z-index: 10;
+  inset: var(--space-2) auto auto var(--space-2);
+  background: var(--paper-raised);
+  padding: var(--space-2) var(--space-4);
+  font: 600 var(--text-ui)/1.4 var(--font-ui);
+}
+
+/* Buttons are links here. The site has nowhere to submit. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0.8rem 1.15rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-s);
+  font: 600 var(--text-ui)/1.45 var(--font-ui);
+  text-decoration: none;
+  transition: background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
+}
+.button svg { flex: none; transition: translate var(--dur) var(--ease); }
+.button:hover svg.nudge { translate: 3px 0; }
+.button.primary { background: var(--accent); color: var(--accent-ink); }
+.button.primary:hover { background: color-mix(in oklab, var(--accent) 88%, var(--ink)); }
+.button.quiet { border-color: var(--rule-strong); color: var(--ink); background: var(--paper-raised); }
+.button.quiet:hover { border-color: var(--accent); color: var(--link); }
+
+/* A text link that ends in an arrow. */
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: 600 var(--text-ui)/1.45 var(--font-ui);
+  text-decoration: none;
+}
+.more:hover { text-decoration: underline; }
+.more svg { flex: none; transition: translate var(--dur) var(--ease); }
+.more:hover svg { translate: 3px 0; }
+
+/* The opening lines of a section. */
+.section { padding-block: var(--section-gap) 0; }
+.section-head { max-width: 46rem; }
+.section-head h2 { margin-block: var(--space-3) var(--space-5); }
+.section-head p { max-width: var(--measure); color: var(--ink-soft); font-size: var(--text-lede); line-height: 1.55; }
+.section-head p:last-child { margin-bottom: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

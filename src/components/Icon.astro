@@ -1,0 +1,15 @@
+---
+/** Line icons, drawn on a 24 × 24 grid in the current text color. */
+interface Props { name: keyof typeof icons; size?: number; class?: string }
+const icons = {
+  arrow: 'M3 12h17m-6-6 6 6-6 6',
+  external: 'M8 16 18 6m-8 0h8v8',
+  sun: 'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z',
+  moon: 'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z',
+  copy: 'M9 9h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1ZM5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1',
+  check: 'm4 12.5 5 5L20 6.5',
+  github: 'M10 21v-3c-3 1-4-1-5-2m9 5v-3c0-1 0-1.5-.6-2 3-.3 5.6-1.5 5.6-5.5 0-1.2-.4-2.2-1-3 .2-1 .2-2-.2-3.5-1.5 0-2.7.8-3.3 1.3a11 11 0 0 0-5 0C8.8 4.8 7.6 4 6 4c-.4 1.5-.4 2.5-.2 3.5-.6.8-1 1.8-1 3 0 4 2.7 5.2 5.7 5.5-.5.5-.5 1-.5 2'
+};
+const { name, size = 20, class: className } = Astro.props;
+---
+<svg class={className} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={icons[name]} /></svg>

@@ -1,0 +1,175 @@
+---
+import { joints, rightLeaf, rightRib } from '../lib/logo';
+
+const branches = [
+  {
+    title: 'Profiles',
+    body: 'An agent is a Markdown file. Frontmatter picks the model and the tools. The body is the instructions. Chat, Developer, Code reviewer, and Sysadmin are included.'
+  },
+  {
+    title: 'Delegation',
+    body: 'Ask Chat as usual. It can hand a job to a specialist and use the result in its reply.'
+  },
+  {
+    title: 'Project access',
+    body: 'Developer reads and edits files and runs commands on this machine, over SSH, or in an offline Docker container. Edits and commands wait for your approval.'
+  },
+  {
+    title: 'Routines',
+    body: 'Schedule a prompt. Pipal runs it on the server while your browser is closed, and the reply lands in the same chat.'
+  },
+  {
+    title: 'Web artifacts',
+    body: 'Ask for a demo, a calculator, or a widget. Preview it in a sandboxed frame or download the HTML.'
+  },
+  {
+    title: 'Extensions',
+    body: "Register a host tool and grant it to a profile. Add Svelte 5 components to the workspace, install a theme, or build your own client on the HTTP and streaming API."
+  }
+];
+---
+
+<section id="branches" class="section wrap" aria-labelledby="branches-title">
+  <header class="section-head branch-head">
+    <div>
+      <span class="eyebrow">Branches</span>
+      <h2 id="branches-title">The core is the trunk. <span>Everything else is a branch.</span></h2>
+    </div>
+    <p>Pipal's core stays small. What the assistant can do comes from profiles, tools, and extensions you turn on.</p>
+  </header>
+
+  <ul class="branches" role="list">
+    {branches.map(({ title, body }) => (
+      <li>
+        <svg class="stem" viewBox="-8 0 16 100" preserveAspectRatio="none" aria-hidden="true">
+          <path vector-effect="non-scaling-stroke" d="M0 0C0 19 .2 32 0 48S-3.8 66-3.8 76C-3.8 87 0 94 0 100" />
+        </svg>
+        <svg class="twig" viewBox="0 0 80 55" aria-hidden="true">
+          <path class="wood" d="M0 51.5C12 44.8 37 46.1 50.4 34.1C39.6 47.2 11.5 46.4 0 55Z" />
+          <g class="leaf" style={`transform-origin:${joints.right.x}px ${joints.right.y}px`}>
+            <path d={rightLeaf} />
+            <path class="rib" d={rightRib} />
+          </g>
+        </svg>
+        <h3>{title}</h3>
+        <p>{body}</p>
+      </li>
+    ))}
+  </ul>
+  <p class="also"><strong>Also included:</strong> web search, image and PDF attachments, passkey sign-in, chat search, and a cost report for each chat.</p>
+</section>
+
+<style>
+  .branch-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, .85fr);
+    align-items: end;
+    gap: var(--space-6);
+    max-width: none;
+  }
+  .branch-head h2 { margin-bottom: 0; }
+  .branch-head h2 span { display: block; }
+  .branch-head p { max-width: 37ch; }
+  .branches {
+    --twig-width: clamp(3.75rem, 6vw, 5.5rem);
+    --stem-position: 100%;
+    --joint-height: calc(var(--twig-width) * .66 - var(--space-2));
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    position: relative;
+    margin: clamp(var(--space-7), 5vw, var(--space-8)) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .branches li {
+    --stagger: 0rem;
+    position: relative;
+    min-width: 0;
+    padding-block: var(--stagger) var(--space-7);
+    padding-inline-end: calc(var(--twig-width) + var(--space-3));
+  }
+  .branches li:nth-child(even) {
+    --stagger: var(--space-6);
+    padding-inline: calc(var(--twig-width) + var(--space-3)) 0;
+  }
+  .stem {
+    position: absolute;
+    inset-block-start: 0;
+    left: var(--stem-position);
+    width: 16px;
+    height: 100%;
+    transform: translateX(-50%);
+    fill: none;
+    stroke: var(--tree-wood);
+    stroke-width: 1.4;
+    pointer-events: none;
+  }
+  li:first-child .stem { clip-path: inset(var(--joint-height) 0 0); }
+  li:nth-child(even) .stem { display: none; }
+  li:nth-child(4n + 3) .stem { transform: translateX(-50%) scaleX(-1); }
+  li:nth-last-child(-n + 2) .stem { stroke-width: 1.8; }
+  .twig {
+    position: absolute;
+    inset-block-start: calc(var(--stagger) - var(--space-2));
+    right: 0;
+    width: var(--twig-width);
+    transform: scaleX(-1);
+    overflow: visible;
+    pointer-events: none;
+  }
+  li:nth-child(even) .twig {
+    right: auto;
+    left: 0;
+    transform: none;
+  }
+  .wood { fill: var(--tree-wood); }
+  .leaf { fill: var(--tree-leaf); }
+  .rib { fill: var(--tree-wood); }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    li:hover .leaf { animation: sway var(--dur-slow) var(--ease) both; }
+    @keyframes sway {
+      38% { rotate: -6deg; }
+      70% { rotate: 2.5deg; }
+      100% { rotate: 0deg; }
+    }
+  }
+  .branches h3 { font-size: clamp(var(--text-h3), 2vw, 1.75rem); }
+  .branches p {
+    max-width: 48ch;
+    margin: var(--space-2) 0 0;
+    color: var(--ink-soft);
+    font-size: clamp(1rem, .9rem + .35vw, 1.125rem);
+    line-height: 1.6;
+  }
+  .also {
+    margin: 0;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--rule);
+    color: var(--ink-soft);
+    font: 400 var(--text-small)/1.6 var(--font-ui);
+  }
+  .also strong { color: var(--ink); font-weight: 600; }
+
+  @media (max-width: 56rem) {
+    .branch-head { display: block; }
+    .branch-head h2 { margin-bottom: var(--space-4); }
+    .branch-head p { max-width: var(--measure); }
+  }
+  @media (max-width: 44rem) {
+    .branches {
+      --twig-width: 2rem;
+      --stem-position: 1.45rem;
+      --joint-height: calc(var(--twig-width) * .66);
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .branches li, .branches li:nth-child(even) {
+      --stagger: 0rem;
+      padding: 0 0 var(--space-6) calc(var(--stem-position) + var(--twig-width) + var(--space-2));
+    }
+    li:nth-child(even) .stem { display: block; }
+    .twig { top: 0; right: calc(100% - var(--stem-position)); }
+    li:nth-child(even) .twig { left: var(--stem-position); }
+    .leaf { scale: 1.45; }
+    .branches p { max-width: 52ch; }
+  }
+</style>

@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import { asset } from '../data/site';
+---
+
+<Base title="Page not found" noindex>
+  <div class="missing-page">
+    <Header />
+    <main id="main" class="wrap">
+      <span class="eyebrow">404</span>
+      <h1>This page is not here.</h1>
+      <a class="button primary" href={asset('/')}>Back to Pipal <Icon class="nudge" name="arrow" size={18} /></a>
+    </main>
+    <Footer />
+  </div>
+</Base>
+
+<style>
+  .missing-page { display: flex; flex-direction: column; min-height: 100svh; }
+  main { flex: 1; display: grid; align-content: center; justify-items: start; padding-block: var(--section-gap); }
+  h1 { margin-block: var(--space-3) var(--space-6); font-size: var(--text-hero); }
+</style>

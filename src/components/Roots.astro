@@ -1,0 +1,189 @@
+---
+import Icon from './Icon.astro';
+import { chapter, links } from '../data/site';
+import { rootLines } from '../lib/logo';
+import { growRoots, type Point } from '../lib/roots';
+
+const layers = [
+  ['Conversations', 'Transcripts, tasks, checkpoints, and recovery', 'Admission, retry checks, and run deadlines'],
+  ['Models', 'One interface for model providers, with streaming', 'Markdown profiles, a model picker, and ChatGPT sign-in'],
+  ['Tools', 'Tool calls, extensions, and hooks', "Grants checked at every call, and routing to the project's location"],
+  ['Waiting', 'Parking, wake-ups, and signals', 'Approvals, delegation, routines, and workers'],
+  ['Access', 'A watch on each conversation', 'The HTTP API, the event stream, sign-in, and the Svelte workspace']
+];
+
+const halfWidth = 330;
+const depth = 212;
+const toSoil = ({ x, y }: Point) => ({ x: (x - rootLines.foot.x) * 2.4, y: (y - rootLines.foot.y) * 2.4 - 5 });
+const { roots } = growRoots({
+  seed: 21,
+  foot: toSoil(rootLines.foot),
+  seeds: [rootLines.left.map(toSoil), rootLines.tap.map(toSoil), rootLines.right.map(toSoil)],
+  box: { left: -halfWidth, right: halfWidth, top: 0, bottom: depth },
+  inside: (x, y) => y > 7 && y < depth * (1 - (x / halfWidth) ** 2) ** .72,
+  spacing: 20, reach: 80, arrive: 9, step: 7, momentum: .8, gravity: .08, tipWidth: 1, maxWidth: 4.5
+});
+---
+
+<section id="roots" class="earth section" aria-labelledby="roots-title">
+  <div class="root-plate" aria-hidden="true">
+    <svg viewBox={`${-halfWidth} 0 ${2 * halfWidth} ${depth}`} aria-hidden="true">
+      {roots.map(({ d }) => <path d={d} />)}
+    </svg>
+  </div>
+  <div class="wrap root-content">
+    <header class="section-head">
+      <span class="eyebrow">Roots</span>
+      <h2 id="roots-title">Built on Pi Durable.</h2>
+      <p>Pipal is a <em>Pi pal</em>. Its base is <a href={links.piDurable}>Pi Durable</a>, the durable agent harness from the <a href={links.pi}>Pi project</a>.</p>
+      <p>Pi Durable commits conversations, model turns, and tool calls to storage before anything is shown. If the process dies mid-turn, reopening the storage picks the work up where it stopped. <a href={links.piAi}>Pi AI</a> calls the model.</p>
+    </header>
+
+    <div class="comparison">
+      <h3 id="comparison-title">Pi runs the conversation. Pipal makes it a workspace.</h3>
+      <table aria-labelledby="comparison-title" role="table">
+        <thead>
+          <tr>
+            <th scope="col" class="topic"><span class="visually-hidden">Area</span></th>
+            <th scope="col" id="pi-gives"><span class="column-label pi">Pi gives</span></th>
+            <th scope="col" id="pipal-adds"><span class="column-label pipal">Pipal adds</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {layers.map(([area, pi, pipal]) => (
+            <tr>
+              <th scope="row" id={`area-${area.toLowerCase()}`}>{area}</th>
+              <td headers={`area-${area.toLowerCase()} pi-gives`}>
+                <span class="mobile-label column-label pi" aria-hidden="true">Pi gives</span>
+                {pi}
+              </td>
+              <td headers={`area-${area.toLowerCase()} pipal-adds`}>
+                <span class="mobile-label column-label pipal" aria-hidden="true">Pipal adds</span>
+                {pipal}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <div class="root-links">
+      <a class="button primary" href={links.piDurable}><Icon name="github" size={19} /> Pi Durable on GitHub</a>
+      <a class="more" href={chapter('what-pi-gives-you')}>What Pi gives you, in the book <Icon name="arrow" size={17} /></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .earth {
+    --ink: var(--earth-ink);
+    --ink-soft: var(--earth-ink-soft);
+    --accent: var(--earth-accent);
+    --accent-ink: var(--earth);
+    --accent-soft: var(--earth-rule);
+    --focus: var(--earth-accent);
+    --link: var(--earth-accent);
+    position: relative;
+    isolation: isolate;
+    padding-block: clamp(var(--space-8), 6.5vw, var(--space-9)) var(--space-8);
+    border-top: 2px solid var(--earth-rule);
+    background: var(--earth);
+    color: var(--earth-ink);
+  }
+  .root-plate {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .root-plate svg {
+    position: absolute;
+    top: 0;
+    left: calc(50% + var(--space-7));
+    width: min(52vw, 47rem);
+    max-width: none;
+    fill: var(--earth-accent);
+    opacity: .36;
+  }
+  .earth .section-head { max-width: min(60%, 46rem); }
+  .section-head a { white-space: nowrap; }
+  .comparison { margin-top: clamp(var(--space-7), 4vw, var(--space-8)); }
+  .comparison h3 {
+    margin-bottom: var(--space-5);
+    font-size: clamp(1.35rem, 1.05rem + .7vw, 1.75rem);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: start;
+  }
+  th, td { vertical-align: baseline; text-align: start; }
+  thead th { padding: 0 var(--space-5) var(--space-3) 0; }
+  .topic { width: 20%; }
+  #pi-gives { width: 37%; }
+  .column-label {
+    font: 650 var(--text-micro)/1.45 var(--font-ui);
+    letter-spacing: var(--tracking-eyebrow);
+    text-transform: uppercase;
+  }
+  .pi { color: var(--earth-pi); }
+  .pipal { color: var(--earth-accent); }
+  thead .column-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  thead .column-label::before {
+    content: '';
+    width: .5rem;
+    height: .5rem;
+    background: currentColor;
+    border-radius: var(--radius-pill);
+  }
+  tbody tr { border-block: 1px solid var(--earth-rule); }
+  tbody :is(th, td) { padding: var(--space-4) var(--space-6) var(--space-4) 0; }
+  tbody th {
+    color: var(--earth-ink);
+    font: 400 var(--text-h3)/1.4 var(--font-display);
+    letter-spacing: var(--tracking-display);
+  }
+  td {
+    color: var(--earth-ink-soft);
+    font: 400 var(--text-small)/1.55 var(--font-ui);
+  }
+  tbody td:last-child { padding-inline-end: 0; }
+  .mobile-label { display: none; }
+  .root-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-5) var(--space-6);
+    margin-top: var(--space-6);
+  }
+  @media (max-width: 48rem) {
+    .root-plate svg { left: auto; right: -7%; width: min(61vw, 22rem); opacity: .31; }
+    .earth .section-head { max-width: none; }
+  }
+  @media (max-width: 42rem) {
+    .earth { padding-block-end: var(--space-7); }
+    .comparison h3 { margin-bottom: var(--space-5); }
+    thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    table, tbody { display: block; }
+    tbody tr {
+      display: grid;
+      gap: var(--space-3);
+      padding-block: var(--space-5);
+      border-bottom: 0;
+    }
+    tbody tr:last-child { border-bottom: 1px solid var(--earth-rule); }
+    tbody :is(th, td) { padding: 0; }
+    td { display: grid; grid-template-columns: 5.8rem minmax(0, 1fr); gap: var(--space-2); }
+    .mobile-label { display: block; margin-top: .2em; }
+  }
+</style>

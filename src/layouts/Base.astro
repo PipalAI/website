@@ -1,0 +1,75 @@
+---
+import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource-variable/literata/wght.css';
+import '@fontsource-variable/literata/wght-italic.css';
+import '@fontsource-variable/inter/wght.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import { asset, site } from '../data/site';
+
+interface Props { title?: string; description?: string; noindex?: boolean }
+const { title, description = site.description, noindex } = Astro.props;
+const heading = title ? `${title} · ${site.name}` : `${site.name} · ${site.tagline}`;
+const canonical = Astro.site && new URL(Astro.url.pathname, Astro.site);
+const card = Astro.site && new URL(asset('/og.png'), Astro.site);
+---
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#faf7f0" data-dark="#151816" />
+    <script is:inline>
+      (() => {
+        let saved;
+        try { saved = localStorage.getItem('pipal:theme'); } catch {}
+        const dark = saved === 'dark' || (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        if (dark) {
+          const color = document.querySelector('meta[name=theme-color]');
+          color.content = color.dataset.dark;
+        }
+      })();
+    </script>
+    <title>{heading}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" type="image/svg+xml" href={asset('/favicon.svg')} />
+    <link rel="icon" href={asset('/favicon.ico')} sizes="32x32" />
+    <link rel="apple-touch-icon" href={asset('/apple-touch-icon.png')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={heading} />
+    <meta property="og:description" content={description} />
+    {canonical && <meta property="og:url" content={canonical} />}
+    {card && <meta property="og:image" content={card} />}
+    {card && <meta property="og:image:width" content="1200" />}
+    {card && <meta property="og:image:height" content="630" />}
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <slot />
+    <script>
+      // Any element with data-theme-toggle flips the theme and remembers the choice.
+      const root = document.documentElement;
+      const color = document.querySelector<HTMLMetaElement>('meta[name=theme-color]');
+      const day = color?.content ?? '';
+      const paint = () => {
+        const dark = root.dataset.theme === 'dark';
+        if (color) color.content = dark ? (color.dataset.dark ?? day) : (color.dataset.light ?? day);
+        for (const button of document.querySelectorAll('[data-theme-toggle]')) button.setAttribute('aria-pressed', String(dark));
+      };
+      if (color) color.dataset.light = root.dataset.theme === 'dark' ? '#faf7f0' : day;
+      paint();
+      document.addEventListener('click', event => {
+        if (!(event.target instanceof Element) || !event.target.closest('[data-theme-toggle]')) return;
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('pipal:theme', root.dataset.theme); } catch {}
+        paint();
+      });
+    </script>
+  </body>
+</html>

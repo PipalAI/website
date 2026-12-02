@@ -1,0 +1,79 @@
+---
+import { asset, links, site } from '../data/site';
+import { crownLeaf, leftLeaf, rightLeaf, trunk } from '../lib/logo';
+import Icon from './Icon.astro';
+---
+<header class="masthead">
+  <div class="wrap masthead-row">
+    <a class="wordmark" href={asset('/')} aria-label={`${site.name} home`}>
+      <svg width="35" height="35" viewBox="4 0 76 80" aria-hidden="true">
+        <path class="wood" d={trunk} />
+        <path class="wood" d={crownLeaf} />
+        <path class="leaf" d={leftLeaf} />
+        <path class="leaf" d={rightLeaf} />
+      </svg>
+      <span>{site.name}</span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href={links.book}>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 6c-2.7-2.2-6-2.6-9.5-1.8v14.2c3.6-.8 6.9-.3 9.5 1.8 2.6-2.1 5.9-2.6 9.5-1.8V4.2C18 3.4 14.7 3.8 12 6Zm0 0v14" />
+        </svg>
+        The book
+      </a>
+      <a href={links.github}><Icon name="github" size={20} /> GitHub</a>
+      <div class="theme-control">
+        <button type="button" class="theme-button" data-theme-toggle aria-label="Dark theme">
+          <span class="sun"><Icon name="sun" size={18} /></span>
+          <span class="moon"><Icon name="moon" size={18} /></span>
+        </button>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .masthead { border-bottom: 1px solid var(--rule); }
+  .masthead-row, .wordmark, nav, nav a { display: flex; align-items: center; }
+  .masthead-row { justify-content: space-between; min-height: var(--header-h); }
+  .wordmark {
+    gap: var(--space-2);
+    min-height: 44px;
+    color: var(--ink);
+    font: 550 1.65rem/1 var(--font-display);
+    letter-spacing: var(--tracking-display);
+    text-decoration: none;
+  }
+  .wood { fill: var(--tree-wood); }
+  .leaf { fill: var(--tree-leaf); }
+  nav { gap: var(--space-5); }
+  nav a {
+    gap: var(--space-2);
+    min-height: 44px;
+    color: var(--ink-soft);
+    font: 550 var(--text-ui)/1.25 var(--font-ui);
+    text-decoration: none;
+  }
+  nav a:hover { color: var(--link); text-decoration: underline; }
+  .theme-control { display: flex; align-items: center; gap: var(--space-4); }
+  .theme-control::before { content: ''; width: 1px; height: 1.35rem; background: var(--rule); }
+  .theme-button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-pill);
+    color: var(--ink-soft);
+  }
+  .theme-button:hover { color: var(--accent); background: var(--accent-soft); }
+  .theme-button span { display: grid; }
+  .theme-button .sun, :global(html[data-theme='dark']) .theme-button .moon { display: none; }
+  :global(html[data-theme='dark']) .theme-button .sun { display: grid; }
+  @media (max-width: 40rem) {
+    .wordmark { gap: var(--space-1); font-size: 1.45rem; }
+    .wordmark svg { width: 29px; }
+    nav { gap: var(--space-3); }
+    nav a { gap: var(--space-1); }
+    .theme-control { gap: var(--space-1); }
+  }
+</style>
