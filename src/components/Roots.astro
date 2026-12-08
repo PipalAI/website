@@ -6,7 +6,7 @@ import { growRoots, type Point } from '../lib/roots';
 
 const layers = [
   ['Conversations', 'Transcripts, tasks, checkpoints, and recovery', 'Admission, retry checks, and run deadlines'],
-  ['Models', 'One interface for model providers, with streaming', 'Markdown profiles, a model picker, and ChatGPT sign-in'],
+  ['Models', 'One interface for model providers, with streaming', 'Shared agent instructions, a model picker, and ChatGPT sign-in'],
   ['Tools', 'Tool calls, extensions, and hooks', "Grants checked at every call, and routing to the project's location"],
   ['Waiting', 'Parking, wake-ups, and signals', 'Approvals, delegation, routines, and workers'],
   ['Access', 'A watch on each conversation', 'The HTTP API, the event stream, sign-in, and the Svelte workspace']
@@ -36,7 +36,7 @@ const { roots } = growRoots({
       <span class="eyebrow">Roots</span>
       <h2 id="roots-title">Built on Pi Durable.</h2>
       <p>Pipal is a <em>Pi pal</em>. Its base is <a href={links.piDurable}>Pi Durable</a>, the durable agent harness from the <a href={links.pi}>Pi project</a>.</p>
-      <p>Pi Durable commits conversations, model turns, and tool calls to storage before anything is shown. If the process dies mid-turn, reopening the storage picks the work up where it stopped. <a href={links.piAi}>Pi AI</a> calls the model.</p>
+      <p>Pi Durable stores conversations, model turns, and tool calls in SQLite. After a restart, recovery begins from saved state. Deadlines and retry limits still apply. Recent streamed text may not yet be on disk. <a href={links.piAi}>Pi AI</a> calls the model.</p>
     </header>
 
     <div class="comparison">

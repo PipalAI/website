@@ -3,20 +3,20 @@ import { joints, rightLeaf, rightRib } from '../lib/logo';
 
 const branches = [
   {
-    title: 'Profiles',
-    body: 'An agent is a Markdown file. Frontmatter picks the model and the tools. The body is the instructions. Chat, Developer, Code reviewer, and Sysadmin are included.'
+    title: 'One agent',
+    body: 'Pipal handles research, writing, and coding in the same chat. A plain Markdown file supplies its instructions. Choose the model and thinking level in Runtime.'
   },
   {
     title: 'Delegation',
-    body: 'Ask Chat as usual. It can hand a job to a specialist and use the result in its reply.'
+    body: 'Pipal can give independent tasks to child agents, keep working, and collect their results. Children inherit the model, tools, and workspace. Their progress appears in the parent chat.'
   },
   {
     title: 'Project access',
-    body: 'Developer reads and edits files and runs commands on this machine, over SSH, or in an offline Docker container. Edits and commands wait for your approval.'
+    body: 'Set up a workspace on this machine, over SSH, or in Docker. Pipal can read and edit files and run commands there. Docker shell commands run offline. Edits and commands ask for approval by default.'
   },
   {
     title: 'Routines',
-    body: 'Schedule a prompt. Pipal runs it on the server while your browser is closed, and the reply lands in the same chat.'
+    body: 'Ask in chat to create or change a schedule. Pipal uses your browser’s timezone unless you name another. Prompts run on the server while the tab is closed, with replies in the same chat.'
   },
   {
     title: 'Web artifacts',
@@ -24,7 +24,7 @@ const branches = [
   },
   {
     title: 'Extensions',
-    body: "Register a host tool and grant it to a profile. Add Svelte 5 components to the workspace, install a theme, or build your own client on the HTTP and streaming API."
+    body: 'Enable custom host tools or connect an MCP server. Add Svelte 5 components to the workspace, install a theme, or build your own client on the HTTP and streaming API.'
   }
 ];
 ---
@@ -35,7 +35,7 @@ const branches = [
       <span class="eyebrow">Branches</span>
       <h2 id="branches-title">The core is the trunk. <span>Everything else is a branch.</span></h2>
     </div>
-    <p>Pipal's core stays small. What the assistant can do comes from profiles, tools, and extensions you turn on.</p>
+    <p>Pipal's core stays small. The host enables its tools and extensions. Each chat keeps its own model and workspace settings.</p>
   </header>
 
   <ul class="branches" role="list">
@@ -56,7 +56,7 @@ const branches = [
       </li>
     ))}
   </ul>
-  <p class="also"><strong>Also included:</strong> web search, image and PDF attachments, passkey sign-in, chat search, and a cost report for each chat.</p>
+  <p class="also">Web search and public page reading are enabled by default. <strong>Also included:</strong> image and PDF attachments, passkey sign-in, chat search, and a cost report for each chat.</p>
 </section>
 
 <style>
