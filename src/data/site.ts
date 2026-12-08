@@ -10,6 +10,7 @@ export const site = {
 export const links = {
   book: 'https://book.pipalai.org/',
   github: 'https://github.com/PipalAI/pipal',
+  shade: 'https://github.com/PipalAI/shade',
   piDurable: 'https://github.com/earendil-works/pi/tree/main/packages/durable',
   piAi: 'https://github.com/earendil-works/pi/tree/main/packages/ai',
   pi: 'https://github.com/earendil-works/pi',

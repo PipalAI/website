@@ -1,4 +1,5 @@
 ---
+import { links } from '../data/site';
 import { joints, rightLeaf, rightRib } from '../lib/logo';
 
 const branches = [
@@ -24,7 +25,12 @@ const branches = [
   },
   {
     title: 'Extensions',
-    body: 'Enable custom host tools or connect an MCP server. Add Svelte 5 components to the workspace, install a theme, or build your own client on the HTTP and streaming API.'
+    body: 'Enable custom host tools or connect an MCP server. Add Svelte 5 components to the workspace, install a theme, or build your own client on the HTTP and streaming API.',
+    example: {
+      name: 'Shade',
+      description: 'An optional Pipal extension with a terminal-style welcome screen, light and dark palettes, and a Markdown notebook.',
+      href: links.shade
+    }
   }
 ];
 ---
@@ -39,7 +45,7 @@ const branches = [
   </header>
 
   <ul class="branches" role="list">
-    {branches.map(({ title, body }) => (
+    {branches.map(({ title, body, example }) => (
       <li>
         <svg class="stem" viewBox="-8 0 16 100" preserveAspectRatio="none" aria-hidden="true">
           <path vector-effect="non-scaling-stroke" d="M0 0C0 19 .2 32 0 48S-3.8 66-3.8 76C-3.8 87 0 94 0 100" />
@@ -53,6 +59,12 @@ const branches = [
         </svg>
         <h3>{title}</h3>
         <p>{body}</p>
+        {example && (
+          <p class="example">
+            <strong>Try {example.name}.</strong> {example.description}
+            {' '}<a href={example.href}>Explore {example.name} →</a>
+          </p>
+        )}
       </li>
     ))}
   </ul>
@@ -141,6 +153,11 @@ const branches = [
     font-size: clamp(1rem, .9rem + .35vw, 1.125rem);
     line-height: 1.6;
   }
+  .branches .example {
+    margin-top: var(--space-3);
+    font-size: var(--text-small);
+  }
+  .example strong { color: var(--ink); font-weight: 600; }
   .also {
     margin: 0;
     padding-top: var(--space-4);
