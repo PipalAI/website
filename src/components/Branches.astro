@@ -1,5 +1,5 @@
 ---
-import { links } from '../data/site';
+import { chapter, links } from '../data/site';
 import { joints, rightLeaf, rightRib } from '../lib/logo';
 
 const branches = [
@@ -17,7 +17,7 @@ const branches = [
   },
   {
     title: 'Routines',
-    body: 'Ask in chat to create or change a schedule. Pipal uses your browser’s timezone unless you name another. Prompts run on the server while the tab is closed, with replies in the same chat.'
+    body: 'Ask in chat to create or change a schedule. Pipal uses your browser’s timezone unless you name another. Prompts run on the server while the tab is closed, with replies in the same chat. With a bot and channel configured, the outcome can also post to Telegram.'
   },
   {
     title: 'Web artifacts',
@@ -68,7 +68,7 @@ const branches = [
       </li>
     ))}
   </ul>
-  <p class="also">Web search and public page reading are enabled by default. <strong>Also included:</strong> image and PDF attachments, passkey sign-in, chat search, and a cost report for each chat.</p>
+  <p class="also">Web search and public page reading are enabled by default. <strong>Also included:</strong> image and PDF attachments, passkey sign-in, chat search, and a cost report for each chat. A private message to a configured Telegram bot is answered in the DM and kept in a chat named Telegram. <a href={chapter('telegram')}>Telegram, in the book</a>.</p>
 </section>
 
 <style>

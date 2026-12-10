@@ -1,7 +1,7 @@
 /**
  * The Pipal logo, in its own 80 × 80 box.
  *
- * The paths are copied from the brand file (packages/web/public/brand/logo.svg in the
+ * The paths are copied from the brand file (branding/svg/logo.svg in the
  * Pipal repository). The only change is that the dark shape is split in two, so the
  * crown leaf can move apart from the trunk. Drawn together they are the original shape.
  */
