@@ -13,8 +13,8 @@ const facts = ['One user', 'Listens on loopback only', 'Token or passkey sign-in
 
 <section id="start" class="section wrap start" aria-labelledby="start-title">
   <header class="section-head">
-    <span class="eyebrow">Ground</span>
-    <h2 id="start-title">Run it on your own machine.</h2>
+    <span class="eyebrow">Get started</span>
+    <h2 id="start-title">Run it on <em>your machine.</em></h2>
     <p>You need Node.js 26.13.1 LTS and pnpm 12.23.0.</p>
   </header>
 
@@ -39,7 +39,9 @@ const facts = ['One user', 'Listens on loopback only', 'Token or passkey sign-in
     </figure>
     <p class="instructions">
       Open <a href="http://127.0.0.1:8080">http://127.0.0.1:8080</a> and unlock the workspace with the token in <code>data/access-token</code>.
-      To try it with no model account, choose <strong>Local echo</strong>. To use your ChatGPT plan, choose <strong>Connect ChatGPT</strong> in Settings.
+    </p>
+    <p class="instructions">
+      For a first test, choose <strong>Local echo</strong> and send <code>Hello, Pipal</code>. You’ll get your words back without a model account. To use your ChatGPT plan, choose <strong>Connect ChatGPT</strong> in Settings.
     </p>
     <ul class="facts" role="list">
       {facts.map(fact => <li>{fact}</li>)}
@@ -105,6 +107,7 @@ const facts = ['One user', 'Listens on loopback only', 'Token or passkey sign-in
     padding-bottom: var(--section-gap);
   }
   .start h2 { max-width: 15ch; }
+  .start h2 em { color: var(--accent); }
   .setup { min-width: 0; grid-column: 2; grid-row: 1 / 3; }
   .terminal {
     margin: 0;

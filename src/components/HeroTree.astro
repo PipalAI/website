@@ -1,8 +1,6 @@
 ---
-import {
-  crownLeaf, crownRib, joints, leftLeaf, leftRib,
-  rightLeaf, rightRib, rootLines, trunk
-} from '../lib/logo';
+import { rootLines, trunk } from '../lib/logo';
+import { leaves } from '../lib/leaves';
 import { growRoots, type Point } from '../lib/roots';
 import Icon from './Icon.astro';
 
@@ -24,23 +22,8 @@ const { roots } = growRoots({
   spacing: 20, reach: 120, arrive: 8, step: 7,
   momentum: .8, gravity: .05, tipWidth: 1.7, maxWidth: 1.6 * scale
 });
-
-const leaves = [
-  {
-    name: 'crown', joint: joints.crown, blade: crownLeaf, rib: crownRib,
-    veins: 'M39.9 27.5q-3.6-1.5-6.2-5.1m5.9.8q-2.3-1.7-4-4.8m4.4.9q-1.5-1.5-2.2-3.5M40 27q3.7-1.4 6.6-5m-6.9.4q3.2-1.6 5.1-4.6m-4.7.4q1.9-1.4 3.1-3.7'
-  },
-  {
-    name: 'left', joint: joints.left, blade: leftLeaf, rib: leftRib,
-    veins: 'M18.6 27.2q-4.3-1.2-7.1-3.4m10.2 8.7q-5-.1-9.1-2.7m12.4 8.1q-4.6.6-9-2.1m12.1 6.3q-4.1.8-7.5-1M19.1 28.3q.7-4.1-.9-7.6m4.2 13q1.3-5.2-.6-10.1m3.9 15.1q2-5.6.3-10.8m2.6 15q2-4 .9-8.2'
-  },
-  {
-    name: 'right', joint: joints.right, blade: rightLeaf, rib: rightRib,
-    veins: 'M53.6 31.4q-.2-5.7 3.2-11.5m.4 7.5q.4-5.3 4.1-10.8m.6 5.5q.9-5.1 4.1-9.1M53.4 31.7q6.1.1 11.6-4m-7.5-.5q6.6-.3 11.9-4.9m-7.6-.1q5.1-.6 9.1-4.2m-5.6.2q3.7-.8 6.1-3.2'
-  }
-];
 ---
-<figure class="specimen">
+<figure class="specimen" id="diagram">
   <div class="wrap root-bed">
     <div class="foot">
       <svg class="soil" height="346" aria-hidden="true">
@@ -67,7 +50,7 @@ const leaves = [
           </mask>
         </defs>
         <path class="wood" mask="url(#hero-root-growth)" d={roots.map(root => root.d).join('')} />
-        <g transform={`translate(${-40 * scale} ${-ground * scale}) scale(${scale})`}>
+        <g class="tree" transform={`translate(${-40 * scale} ${-ground * scale}) scale(${scale})`}>
           <path class="wood" d={trunk} />
           {leaves.map(({ name, joint, blade, rib, veins }) => (
             <g class={`blade ${name}`} style={`transform-origin:${joint.x}px ${joint.y}px`}>
@@ -85,20 +68,26 @@ const leaves = [
         </g>
       </svg>
       <div class="notes">
-        <div class="note leaf-note"><span class="eyebrow">Leaves</span><span>The Svelte workspace</span></div>
-        <div class="note trunk-note"><span class="eyebrow">Trunk</span><span>One Node.js process</span></div>
+        <a href="#branches" class="note leaf-note"><span class="eyebrow">Leaves</span><span>The Svelte workspace</span></a>
+        <a href="#durable" class="note trunk-note"><span class="eyebrow">Trunk</span><span>One Node.js process</span></a>
         <a class="note root-note" href="#roots"><span class="eyebrow">Roots</span><span>Pi Durable and SQLite <Icon name="arrow" size={14} /></span></a>
       </div>
     </div>
   </div>
   <figcaption class="wrap">
-    <span>Small above ground, deep below</span>
-    <span class="visually-hidden mobile-key">The leaves represent the Svelte workspace. The trunk is one Node.js process. The roots are Pi Durable and SQLite.</span>
+    <span class="caption">Small above ground, deep below</span>
+    <span class="mobile-key">
+      <a href="#branches"><span class="eyebrow">Leaves</span> The Svelte workspace</a>
+      <a href="#durable"><span class="eyebrow">Trunk</span> One Node.js process</a>
+      <a href="#roots"><span class="eyebrow">Roots</span> Pi Durable and SQLite</a>
+    </span>
   </figcaption>
 </figure>
 
 <style>
   .specimen { margin: 0; }
+  .note { text-decoration: none; }
+  .note:hover span:last-child { text-decoration: underline; }
   .root-bed { position: relative; height: calc(346px * var(--plate-scale)); }
   .foot {
     position: absolute;
@@ -156,7 +145,14 @@ const leaves = [
   .mobile-key { display: none; }
   @media (max-width: 78rem) {
     .notes, .leaders { display: none; }
-    .mobile-key { display: block; }
+    .caption { display: none; }
+    .mobile-key { display: flex; justify-content: space-between; gap: var(--space-1) var(--space-4); }
+    .mobile-key a { display: flex; align-items: baseline; gap: var(--space-2); color: var(--ink-soft); font-size: var(--text-ui); text-decoration: none; padding-block: var(--space-2); }
+    .mobile-key a:hover { text-decoration: underline; }
+  }
+  @media (max-width: 56rem) {
+    .mobile-key { flex-direction: column; }
+    .mobile-key a { justify-content: space-between; border-top: 1px solid var(--rule); }
   }
   @media (prefers-reduced-motion: no-preference) {
     .growth-front { animation: root-spread 2.4s var(--ease) both; }

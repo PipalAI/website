@@ -82,9 +82,9 @@ const cell = (step: number, lane: number) => `--step:${step}; --lane:${lane}`;
   <header class="section-head">
     <div>
       <div class="eyebrow">Durable by default</div>
-      <h2 id="durable-heading">Your conversation outlives the tab and the process.</h2>
+      <h2 id="durable-heading">What happens <em>after Send?</em></h2>
     </div>
-    <p>Pipal writes your message to disk before it replies. The message, the work to answer it, and its deadline go into SQLite in one commit. After that, the browser can leave and the server can stop.</p>
+    <p>Pipal saves your message and the task of answering it together in SQLite. Follow one reply through a closed tab and a server restart.</p>
   </header>
 
   <figure class="plate" aria-labelledby="durable-caption">
@@ -150,6 +150,8 @@ const cell = (step: number, lane: number) => `--step:${step}; --lane:${lane}`;
 </section>
 
 <style>
+  #durable { padding-top: var(--space-8); scroll-margin-top: 0; }
+  h2 em { color: var(--accent); }
   .plate {
     --plate-inset: clamp(1rem, 2vw, 1.75rem);
     margin: var(--space-6) 0 0;

@@ -2,6 +2,8 @@
 
 [www.pipalai.org](https://www.pipalai.org/) is a single-page field guide to Pipal, a self-hosted chat workspace built on Pi Durable. It introduces the project and points readers to [the book](https://book.pipalai.org/) and [the source](https://github.com/PipalAI/pipal).
 
+The opening tree animates with CSS and stays still when reduced motion is enabled. The routine planner runs entirely in your browser. Copy a prompt into a connected Pipal chat to create a real routine.
+
 ## Local development
 
 Use Node.js 22.23.4 or later and pnpm 12. Run these commands from the repository root.

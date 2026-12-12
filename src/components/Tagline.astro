@@ -1,0 +1,9 @@
+---
+import { tagline } from '../data/site';
+const [opening, emphasis, ending] = tagline;
+---
+{opening} <em>{emphasis}</em> <span>{ending}</span>
+
+<style>
+  span { white-space: nowrap; }
+</style>

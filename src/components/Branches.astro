@@ -1,30 +1,37 @@
 ---
+import Icon from './Icon.astro';
 import { chapter, links } from '../data/site';
 import { joints, rightLeaf, rightRib } from '../lib/logo';
 
 const branches = [
   {
     title: 'One agent',
+    action: 'Choose a model', href: chapter('profiles-and-models'),
     body: 'Pipal handles research, writing, and coding in the same chat. A plain Markdown file supplies its instructions. Choose the model and thinking level in Runtime.'
   },
   {
     title: 'Delegation',
+    action: 'Follow a delegated task', href: chapter('delegation'),
     body: 'Pipal can give independent tasks to child agents, keep working, and collect their results. Children inherit the model, tools, and workspace. Their progress appears in the parent chat.'
   },
   {
     title: 'Project access',
+    action: 'Compare workspaces', href: chapter('three-ways-to-touch-a-project'),
     body: 'Set up a workspace on this machine, over SSH, or in Docker. Pipal can read and edit files and run commands there. Docker shell commands run offline. Edits and commands ask for approval by default.'
   },
   {
     title: 'Routines',
+    action: 'Draft a routine', href: '#routines',
     body: 'Ask in chat to create or change a schedule. Pipal uses your browser’s timezone unless you name another. Prompts run on the server while the tab is closed, with replies in the same chat. With a bot and channel configured, the outcome can also post to Telegram.'
   },
   {
     title: 'Web artifacts',
+    action: 'Preview an artifact', href: chapter('files-and-artifacts'),
     body: 'Ask for a demo, a calculator, or a widget. Preview it in a sandboxed frame or download the HTML.'
   },
   {
     title: 'Extensions',
+    action: 'Extend the workspace', href: chapter('extending-the-ui'),
     body: 'Enable custom host tools or connect an MCP server. Add Svelte 5 components to the workspace, install a theme, or build your own client on the HTTP and streaming API.',
     example: {
       name: 'Shade',
@@ -39,13 +46,13 @@ const branches = [
   <header class="section-head branch-head">
     <div>
       <span class="eyebrow">Branches</span>
-      <h2 id="branches-title">The core is the trunk. <span>Everything else is a branch.</span></h2>
+      <h2 id="branches-title">What you can do <span>in a chat.</span></h2>
     </div>
-    <p>Pipal's core stays small. The host enables its tools and extensions. Each chat keeps its own model and workspace settings.</p>
+    <p>You choose the tools available on your server. Each chat keeps its own model and workspace settings.</p>
   </header>
 
   <ul class="branches" role="list">
-    {branches.map(({ title, body, example }) => (
+    {branches.map(({ title, body, example, action, href }) => (
       <li>
         <svg class="stem" viewBox="-8 0 16 100" preserveAspectRatio="none" aria-hidden="true">
           <path vector-effect="non-scaling-stroke" d="M0 0C0 19 .2 32 0 48S-3.8 66-3.8 76C-3.8 87 0 94 0 100" />
@@ -59,6 +66,7 @@ const branches = [
         </svg>
         <h3>{title}</h3>
         <p>{body}</p>
+        <a class="more" href={href}>{action} <Icon name="arrow" size={16} /></a>
         {example && (
           <p class="example">
             <strong>Try {example.name}.</strong> {example.description}
@@ -68,7 +76,7 @@ const branches = [
       </li>
     ))}
   </ul>
-  <p class="also">Web search and public page reading are enabled by default. <strong>Also included:</strong> image and PDF attachments, passkey sign-in, chat search, and a cost report for each chat. A private message to a configured Telegram bot is answered in the DM and kept in a chat named Telegram. <a href={chapter('telegram')}>Telegram, in the book</a>.</p>
+  <p class="also">You can also attach images and PDFs, <a href={chapter('search-context-and-cost')}>search past chats and check estimated API costs</a>. With a <a href={chapter('telegram')}>Telegram bot</a> configured, you can send Pipal a private message and find the reply in both places.</p>
 </section>
 
 <style>
@@ -80,7 +88,7 @@ const branches = [
     max-width: none;
   }
   .branch-head h2 { margin-bottom: 0; }
-  .branch-head h2 span { display: block; }
+  .branch-head h2 span { color: var(--accent); font-style: italic; }
   .branch-head p { max-width: 37ch; }
   .branches {
     --twig-width: clamp(3.75rem, 6vw, 5.5rem);
@@ -153,6 +161,7 @@ const branches = [
     font-size: clamp(1rem, .9rem + .35vw, 1.125rem);
     line-height: 1.6;
   }
+  .branches .more { margin-top: var(--space-3); }
   .branches .example {
     margin-top: var(--space-3);
     font-size: var(--text-small);

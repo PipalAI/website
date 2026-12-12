@@ -22,6 +22,7 @@ const card = Astro.site && new URL(asset('/og.png'), Astro.site);
     <meta name="theme-color" content="#faf7f0" data-dark="#151816" />
     <script is:inline>
       (() => {
+        document.documentElement.classList.add('js');
         let saved;
         try { saved = localStorage.getItem('pipal:theme'); } catch {}
         const dark = saved === 'dark' || (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);

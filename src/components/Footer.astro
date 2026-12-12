@@ -1,5 +1,6 @@
 ---
 import { asset, links, site } from '../data/site';
+import Tagline from './Tagline.astro';
 import { crownLeaf, crownRib, leftLeaf, leftRib, rightLeaf, rightRib, trunk } from '../lib/logo';
 ---
 
@@ -14,7 +15,7 @@ import { crownLeaf, crownRib, leftLeaf, leftRib, rightLeaf, rightRib, trunk } fr
         </svg>
         <span>{site.name}</span>
       </a>
-      <p>{site.tagline}</p>
+      <p><Tagline /></p>
     </div>
     <p class="name">Named after the <a href={links.peepal}>peepal</a> (<span lang="hi">पीपल</span>), the sacred fig tree. The core is the trunk and extensions are the branches. The name also reads as <em>Pi pal</em>.</p>
     <nav aria-label="Footer">
@@ -55,7 +56,7 @@ import { crownLeaf, crownRib, leftLeaf, leftRib, rightLeaf, rightRib, trunk } fr
   .wordmark .ribs { fill: var(--earth); }
   .wordmark:hover span { text-decoration: underline; }
   .identity p, .name { color: var(--earth-ink-soft); font-size: var(--text-small); }
-  .identity p { margin: var(--space-2) 0 0; font-style: italic; }
+  .identity p { margin: var(--space-2) 0 0; }
   .name { margin: 0; max-width: 47ch; }
   nav {
     display: grid;

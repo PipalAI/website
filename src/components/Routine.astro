@@ -1,0 +1,273 @@
+---
+import Icon from './Icon.astro';
+import { chapter } from '../data/site';
+
+const tasks = [
+  ['Open questions', 'summarize the open questions in this chat.'],
+  ['Project update', 'write a short update on the decisions and next steps in this chat.'],
+  ['Server memory', 'check memory use on the Pipal host and list the three processes using the most RAM.'],
+  ['Hacker News digest', 'summarize the top five Hacker News stories from the past 24 hours and link to each one.'],
+];
+const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+---
+<section class="routine" id="routines" aria-labelledby="routine-title">
+  <div class="wrap inner">
+    <div class="planner">
+      <header class="section-head">
+        <span class="eyebrow">Routines</span>
+        <h2 id="routine-title">Plan your first <em>routine.</em></h2>
+        <p>Ask for a morning update before you sit down to work. Pipal runs the prompt on your server and replies in the same chat, even with your browser closed.</p>
+      </header>
+      <div class="settings" data-settings hidden>
+        <label>
+          Task
+          <select id="routine-task">
+            {tasks.map(([title, prompt]) => <option value={prompt}>{title}</option>)}
+          </select>
+          <Icon name="down" />
+        </label>
+        <div class="timing">
+          <label>
+            Schedule
+            <select id="routine-schedule">
+              <option value="weekdays">Weekdays</option>
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+            </select>
+            <Icon name="down" />
+          </label>
+          <label data-day hidden>
+            Day
+            <select id="routine-day">
+              {days.map((day, i) => <option value={i} selected={i === 1}>{day}</option>)}
+            </select>
+            <Icon name="down" />
+          </label>
+          <label>
+            Local time
+            <input type="time" id="routine-time" required value="09:00" aria-describedby="routine-error" />
+          </label>
+        </div>
+        <p id="routine-error" role="alert" hidden>Choose a local time to preview the prompt.</p>
+      </div>
+    </div>
+
+    <div class="preview">
+      <div class="preview-title"><Icon name="chat" size={19} /> Prompt preview</div>
+      <div class="result" aria-live="polite" aria-atomic="true">
+        <p id="routine-prompt">Every weekday at 9:00 AM in my time zone, {tasks[0][1]}</p>
+        <div class="next" data-next hidden>
+          <span>Next run</span>
+          <time></time>
+        </div>
+      </div>
+      <p class="note">This is a preview. To create the routine, paste the prompt into a Pipal chat with a connected model and press Send.</p>
+      <div>
+        <div class="actions">
+          <button class="button primary" type="button" data-copy-prompt hidden>
+            <Icon name="copy" size={17} />
+            <span aria-live="polite">Copy prompt</span>
+          </button>
+          <a class="more" href={chapter('routines')}>Routines in the book <Icon name="arrow" size={16} /></a>
+        </div>
+        <p class="feedback" role="status"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const routine = document.getElementById('routines')!;
+  const settings = routine.querySelector<HTMLElement>('[data-settings]')!;
+  const task = routine.querySelector<HTMLSelectElement>('#routine-task')!;
+  const schedule = routine.querySelector<HTMLSelectElement>('#routine-schedule')!;
+  const dayLabel = routine.querySelector<HTMLElement>('[data-day]')!;
+  const day = routine.querySelector<HTMLSelectElement>('#routine-day')!;
+  const clock = routine.querySelector<HTMLInputElement>('#routine-time')!;
+  const error = routine.querySelector<HTMLElement>('#routine-error')!;
+  const preview = routine.querySelector<HTMLElement>('#routine-prompt')!;
+  const next = routine.querySelector<HTMLElement>('[data-next]')!;
+  const occurrence = next.querySelector('time')!;
+  const copy = routine.querySelector<HTMLButtonElement>('[data-copy-prompt]')!;
+  const copyLabel = copy.querySelector('span')!;
+  const feedback = routine.querySelector<HTMLElement>('.feedback')!;
+  let refreshTimer: number;
+  let copyTimer: number;
+
+  function resetFeedback() {
+    window.clearTimeout(copyTimer);
+    copyLabel.textContent = 'Copy prompt';
+    feedback.textContent = '';
+  }
+
+  function update() {
+    window.clearTimeout(refreshTimer);
+    resetFeedback();
+    dayLabel.hidden = schedule.value !== 'weekly';
+    const invalid = !clock.validity.valid || !clock.value;
+    clock.setAttribute('aria-invalid', String(invalid));
+    error.hidden = !invalid;
+    copy.disabled = next.hidden = invalid;
+    if (invalid) {
+      preview.textContent = 'Choose a time to finish your prompt.';
+      return;
+    }
+
+    const [hour, minute] = clock.value.split(':').map(Number);
+    const now = new Date();
+    // Construct each local calendar date afresh so a clock change doesn't shift later days.
+    for (let offset = 0; offset <= 14; offset++) {
+      const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, hour, minute);
+      if (date <= now || date.getHours() !== hour || date.getMinutes() !== minute) continue;
+      if (schedule.value === 'weekdays' && (date.getDay() === 0 || date.getDay() === 6)) continue;
+      if (schedule.value === 'weekly' && date.getDay() !== Number(day.value)) continue;
+
+      const repeat = schedule.value === 'weekly' ? day.selectedOptions[0].text
+        : schedule.value === 'weekdays' ? 'weekday' : 'day';
+      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const time = `${hour % 12 || 12}:${clock.value.slice(3, 5)} ${hour < 12 ? 'AM' : 'PM'}`;
+      preview.textContent = `Every ${repeat} at ${time} in ${zone}, ${task.value}`;
+      occurrence.dateTime = date.toISOString();
+      occurrence.textContent = date.toLocaleString('en-US', {
+        weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
+        timeZoneName: 'short',
+      });
+      refreshTimer = window.setTimeout(update, date.getTime() - now.getTime() + 50);
+      return;
+    }
+  }
+
+  copy.addEventListener('click', async () => {
+    const text = preview.textContent!;
+    resetFeedback();
+    try {
+      await navigator.clipboard.writeText(text);
+      if (preview.textContent !== text) return;
+      copyLabel.textContent = 'Copied';
+      copyTimer = window.setTimeout(resetFeedback, 2500);
+    } catch {
+      if (preview.textContent !== text) return;
+      const range = document.createRange();
+      range.selectNodeContents(preview);
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      feedback.textContent = 'Use your browser’s Copy command to copy the prompt.';
+    }
+  });
+
+  settings.addEventListener('input', update);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) update();
+  });
+  update();
+  settings.hidden = copy.hidden = false;
+</script>
+
+<style>
+  h2 em { color: var(--accent); }
+  .routine {
+    --ink: var(--earth-ink);
+    --ink-soft: var(--earth-ink-soft);
+    --accent: var(--earth-accent);
+    --accent-ink: var(--earth);
+    --accent-soft: var(--earth-raised);
+    --focus: var(--earth-accent);
+    --link: var(--earth-accent);
+    --paper-raised: var(--earth-raised);
+    --rule-strong: var(--leaf-500);
+    --danger: var(--earth-ink);
+    --control-height: var(--space-7);
+    color-scheme: dark;
+    color: var(--ink);
+    background: var(--earth);
+    padding-block: clamp(var(--space-7), 6.5vw, var(--space-9));
+    margin-top: var(--section-gap);
+  }
+  .inner {
+    display: grid;
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+    gap: clamp(var(--space-6), 4.5vw, var(--space-8));
+  }
+  .planner, .preview, .result {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--space-5);
+  }
+  .planner { gap: var(--space-6); }
+  .eyebrow { display: block; }
+  .settings, label { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); min-width: 0; }
+  .timing { display: flex; gap: var(--space-4); flex-wrap: wrap; }
+  .timing label { flex: 1 1 calc(var(--space-9) + var(--space-7) + var(--space-3)); }
+  label { gap: var(--space-2); font: 580 var(--text-ui)/1.4 var(--font-ui); }
+  select, input {
+    width: 100%;
+    min-width: 0;
+    height: var(--control-height);
+    margin: 0;
+    padding: 0 var(--space-4);
+    background: var(--paper-raised);
+    color: var(--ink);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-s);
+    font: 460 var(--text-small)/1.4 var(--font-ui);
+  }
+  /* Overlay the chevron without blocking the native select's click area. */
+  select, label :global(svg) { grid-area: 2 / 1; }
+  select {
+    appearance: none;
+    padding-inline-end: calc(var(--space-6) + var(--space-1));
+    cursor: pointer;
+  }
+  label :global(svg) {
+    place-self: center end;
+    margin-inline-end: var(--space-3);
+    pointer-events: none;
+  }
+  input[type=time] { padding-inline-end: var(--space-3); }
+  input::-webkit-calendar-picker-indicator { cursor: pointer; margin: 0; }
+  select:hover, input:hover { border-color: var(--accent); }
+  #routine-error { margin: 0; color: var(--danger); font: 500 var(--text-ui)/1.4 var(--font-ui); }
+  .preview {
+    padding: clamp(var(--space-5), 3vw, var(--space-6)) clamp(var(--space-5), 3vw, var(--space-7));
+    background: var(--accent-soft);
+    border: 1px solid var(--earth-rule);
+    border-radius: var(--radius-l);
+    overflow-wrap: anywhere;
+  }
+  .preview-title, .next, .actions { display: flex; align-items: center; gap: var(--space-2); }
+  .preview-title, .next { color: var(--accent); font: 620 var(--text-ui)/1.5 var(--font-ui); }
+  #routine-prompt {
+    margin: 0;
+    font: 430 var(--text-lede)/1.55 var(--font-body);
+    user-select: all;
+  }
+  .next {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    border-block: 1px solid color-mix(in oklab, var(--accent) 24%, transparent);
+    padding-block: var(--space-3);
+  }
+  time { color: var(--ink); font-weight: 500; }
+  .note { color: var(--ink-soft); margin: 0; font: 440 var(--text-small)/1.55 var(--font-ui); }
+  .actions { justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
+  .actions .button {
+    min-height: var(--control-height);
+    min-width: calc(var(--space-9) + var(--space-8));
+    justify-content: center;
+    padding-block: var(--space-3);
+  }
+  .feedback { margin: 0; font: 510 var(--text-ui)/1.5 var(--font-ui); }
+  .feedback:not(:empty) { margin-top: var(--space-4); }
+  button:disabled { cursor: default; opacity: .55; }
+  .routine ::selection { background: var(--earth-accent); color: var(--earth); }
+  @media (max-width: 58rem) {
+    .inner { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); max-width: var(--measure); }
+    select, input { font-size: var(--text-body); }
+  }
+  @media (max-width: 32rem) {
+    .actions { align-items: flex-start; flex-direction: column; }
+    .next { align-items: flex-start; flex-direction: column; gap: var(--space-1); }
+  }
+</style>
