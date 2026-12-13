@@ -9,10 +9,11 @@
     "node": ">=22.23.4"
   },
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "dev": "ASTRO_DEV_BACKGROUND=0 pnpm --recursive --include-workspace-root --parallel run dev:serve",
+    "dev:serve": "astro dev",
+    "build": "astro build && BOOK_SITE= BOOK_BASE= BOOK_OUT_DIR= pnpm --filter pipal-book build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check && pnpm --filter pipal-book check"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "5.3.0",

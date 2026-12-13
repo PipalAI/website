@@ -1,0 +1,155 @@
+---
+terms:
+  - id: delegation
+    term: Delegation
+    definition: Starting an independent child conversation with a self-contained assignment and collecting its result later.
+  - id: specialist
+    term: Delegated child
+    definition: A conversation that receives an explicit assignment, inherits the parent’s model and tools, and runs with its own budget.
+---
+
+export const handoff = {
+  lanes: [
+    { id: 'parent', label: 'Parent', layer: 'core' },
+    { id: 'store', label: 'SQLite', layer: 'store' },
+    { id: 'supervisor', label: 'Supervisor', layer: 'pi' },
+    { id: 'child', label: 'Child', layer: 'core' }
+  ],
+  steps: [
+    { from: 'parent', to: 'store', label: 'delegate({task})', title: 'Record an independent assignment', body: 'One commit creates a background supervisor and its child conversation, saves the assignment, and claims a delegated-task slot.' },
+    { from: 'store', to: 'parent', label: 'Task ID', kind: 'reply', title: 'Return before the child finishes', body: 'The parent receives the child conversation ID immediately and can continue its own work.' },
+    { from: 'supervisor', to: 'store', label: 'Admit input', title: 'Give the child its own budget', body: 'The supervisor checks authorization, refreshes the child’s tools and instructions, and admits the assignment with a durable request ID.' },
+    { from: 'supervisor', to: 'child', label: 'Run', title: 'The child works independently', body: 'It uses the inherited model, thinking level, and optional workspace. It cannot delegate again.' },
+    { from: 'parent', to: 'store', label: 'wait_delegate', title: 'Wait when the result is needed', body: 'A timed wait parks on a completion signal. The child keeps running if the wait expires.' },
+    { from: 'child', to: 'store', label: 'Settle', kind: 'store', title: 'Save the answer or failure', body: 'Pi settles the child’s submission and notifies its supervisor.' },
+    { from: 'supervisor', to: 'store', label: 'Collect', kind: 'store', title: 'Save status and artifact references', body: 'The supervisor releases the slot and signals waiting calls.' },
+    { from: 'store', to: 'parent', label: 'Result', kind: 'event', title: 'The parent reviews the result', body: 'The woken wait returns the child’s state and answer or error. Published artifacts remain accessible from the parent.' }
+  ]
+};
+
+<Lede>
+
+You ask Pipal to investigate a bug and check the documentation for a related API. It can send the documentation question to a child conversation, then trace the code itself. Both conversations make progress before Pipal brings the findings together in its answer.
+
+</Lede>
+
+<Learn>
+
+- Follow a delegated assignment from launch to collected result.
+- Understand what a child inherits and what context you must supply.
+- Distinguish waiting, stopping the parent, and canceling a child.
+- Find child transcripts, approvals, and published artifacts.
+
+</Learn>
+
+## Launch returns before the work finishes
+
+<Figure caption="Launching and collecting are separate calls. The parent can do useful work between them." wide>
+  <Walkthrough id="delegate-handoff" title="An independent assignment" {...handoff} />
+</Figure>
+
+A handoff to an independent conversation is called <Term id="delegation">delegation</Term>. The current chat is the parent; the new conversation is a <Term id="specialist">delegated child</Term>. `delegate` takes `{task}` and returns an ID as soon as it has saved the assignment. It does not hold the call open until the child answers. <Source file="packages/core/src/workers.ts" />
+
+The default host list includes `pipal.delegate`. It supplies `delegate`, `delegation_status`, `wait_delegate`, `continue_delegate`, and `cancel_delegate`. A top-level chat can use them with or without a project workspace, so research and writing can run independently too. Put `pipal.delegate` in `extensions.disabled`, or omit it from a strict `enabled` list, to disable delegation. <Source file="packages/server/src/config.ts" /> <Source file="packages/core/src/index.ts" />
+
+<Callout type="key" title="The child has its own lifetime">
+
+Closing the tab, finishing the parent’s answer, or pressing Stop on the parent response does not cancel its independent children. Cancel the task itself when you no longer need it. <Source file="packages/core/src/workers.ts" />
+
+</Callout>
+
+Pi still executes the tool calls within a conversation sequentially. Two `delegate` calls can nevertheless start two concurrent children because each launch returns promptly. The shared delegated-task pool defaults to two active assignments and is bounded by `runtime.max_concurrent_runs`. It is separate from the pool for top-level replies. <Source file="packages/core/src/index.ts" /> <Source file="packages/core/src/workers.ts" />
+
+A useful split gives each child a question it can answer independently. For the bug investigation above, one assignment could ask for the documented API contract and source links, while the parent reproduces the failure. Two children editing the same function would need coordination beyond launching both. The shared instructions make that division of work the parent’s responsibility. <Source file="agents/chat.md" />
+
+## Give each child enough context to begin
+
+The child’s first user message is the assignment text. It does not automatically receive the parent transcript. The bundled instructions ask Pipal to include the objective, relevant context, constraints, expected result, and checks. That turns “check this too” into a task another conversation can actually perform. <Source file="agents/chat.md" /> <Source file="packages/core/src/workers.ts" />
+
+<Aside>
+
+The ID returned by the tool is the child conversation ID. Use that string as `id` in the follow-up, status, wait, and cancellation tools. <Source file="packages/core/src/workers.ts" />
+
+</Aside>
+
+`prepareChild()` copies the parent’s saved model and thinking level. It configures the shared agent instructions and enabled tools, with delegation and routine-management tools removed. The child inherits the workspace of the run that launched it, including an earlier workspace if a scheduled prompt is running there. <Source file="packages/core/src/index.ts" />
+
+The child inherits the parent’s saved browser time zone for interpreting local dates and times. At each assignment, including a follow-up, `beginBudget()` refreshes that default from the parent before applying instructions. A parent’s later travel can therefore change the child’s next assignment without changing its saved model. <Source file="packages/core/src/index.ts" />
+
+<Figure caption="A child receives an assignment and inherited settings, while its conversation and budget remain separate." wide>
+  <Compare id="child-boundary" title="What crosses the handoff" columns={[
+    { id: 'shared', label: 'Inherited or shared', layer: 'core' },
+    { id: 'separate', label: 'Separate', layer: 'store' }
+  ]} rows={[
+    { label: 'Context', cells: { shared: 'The explicit task and shared agent instructions.', separate: 'A new transcript. Earlier parent messages are not copied.' } },
+    { label: 'Runtime', cells: { shared: 'Model and thinking level at child creation.', separate: 'Its own deadline and tool-round budget.' } },
+    { label: 'Tools', cells: { shared: 'Enabled tools filtered for the inherited workspace.', separate: 'No delegation or routine-management tools.' } },
+    { label: 'Files', cells: { shared: 'The same selected workspace, if any.', separate: 'No automatic checkout or filesystem isolation.' } }
+  ]} />
+</Figure>
+
+When children edit a shared project, give them distinct files or independent read-only investigations. Two conversations do not mean two copies of the repository. The agent instructions explicitly warn against overlapping writes and ask the parent to inspect results and resolve disagreements before reporting completion. <Source file="agents/chat.md" />
+
+## Wait for a result, or continue other work
+
+`wait_delegate` takes an `id` and optional `seconds`. The default is 300 seconds, with a range of 1 to 300. Completion wakes a parked call immediately; reaching the wait deadline returns the current state and leaves the child running. A completed task can be inspected without waiting through another interval. If another launch reports that all slots are busy, wait for an existing task to settle before trying again; that failure has not created a queued assignment. <Source file="packages/core/src/workers.ts" />
+
+`delegation_status` gives the current tools and recent retained output while work runs, or the saved answer when it completes. Prefer a timed wait when you need the answer; the instructions discourage repeatedly polling status. The parent must still review the result, because completion means the assignment settled with an answer, not that every requested check succeeded. <Source file="packages/core/src/workers.ts" /> <Source file="agents/chat.md" />
+
+<Aside>
+
+A task can report `running`, `waiting`, `completed`, `failed`, or `stopped`. `waiting` means its live tools include a saved workspace approval request. <Source file="packages/core/src/workers.ts" />
+
+</Aside>
+
+Once a task settles, `continue_delegate({id, task})` gives the child another assignment. If you’ve switched locations since then, launch a new child instead. It preserves the conversation and workspace, refreshes current instructions and tool selection, and starts a fresh worker budget. <Source file="packages/core/src/workers.ts" /> <Source file="packages/core/src/index.ts" />
+
+<DeepDive title="Why a retry does not create a second child">
+
+The assignment tool keeps a task-scoped `pipal.delegation-assignment` document containing the child ID. `assign()` reads that receipt before allocating another supervisor or slot. The supervisor is a `pipal.delegated-task` task owned by the parent conversation; its child is owned by that supervisor. Its input uses `delegate:` followed by the assigning tool’s task ID, so admission after a crash can recover the same submission. <Source file="packages/core/src/workers.ts" />
+
+All five tools are model-only and declare replay safety. Their IDs are positive decimal strings, and `owned()` resolves a handle within the calling parent’s saved task list. Knowing another chat’s child ID does not let this parent inspect, continue or cancel it through these tools. The HTTP cancellation route applies the same ownership lookup after checking that the parent is writable. <Source file="packages/core/src/workers.ts" /> <Source file="packages/core/src/index.ts" />
+
+A parent can look idle while a child waits for approval. Finish or cancel all active assignments before [switching locations](/three-ways-to-touch-a-project/#switch-locations-in-the-same-chat). After the switch, start a new task for the new workspace. `continue_delegate` refuses a child whose <Term id="workspace-revision">workspace revision</Term> differs from the calling run’s. <Source file="packages/core/src/index.ts" /> <Source file="packages/core/src/workers.ts" />
+
+Cancellation saves a `stopping` marker and signals the supervisor in one commit. In its collect phase the supervisor aborts the child before collecting the settlement. That ordering survives a restart after the cancellation endpoint has acknowledged the request. It does not depend on the browser retrying. <Source file="packages/core/src/workers.ts" />
+
+</DeepDive>
+
+The assignment accepts up to 32,768 UTF-16 code units and must contain nonblank text. The limit includes context you paste into the task. Refer to files the child can actually access through the inherited tools, and include the important facts directly when it cannot. The child’s own transcript then holds that assignment and its subsequent tool results. <Source file="packages/core/src/workers.ts" />
+
+## The parent keeps children within reach
+
+The parent snapshot has a `delegations` array with titles, states, approvals, and artifact references. `TranscriptView` renders that list and suppresses duplicate rows from historical launch or wait results. Each row can expand the child’s transcript; a running row also has Cancel. Child approvals remain visible while its transcript is collapsed. <Source file="packages/core/src/view.ts" /> <Source file="packages/web/src/lib/TranscriptView.svelte" />
+
+<Callout type="try" title="Watch two independent tasks">
+
+With a tool-capable model and delegation enabled, ask Pipal for two independent investigations and a combined answer. Open each task’s transcript to compare its assignment with the parent request. If one is no longer useful, use its **Cancel** button. <Source file="packages/web/src/App.svelte" />
+
+</Callout>
+
+The button posts to `POST /api/v1/conversations/:id/delegations/:child/cancel`. It manages a child through its parent. Sending a normal message, changing settings, or directly stopping an owned child through the main chat routes returns 409. Workspace approval decisions still go to the child ID and tool task that requested them. <Source file="packages/server/src/app.ts" /> <Source file="packages/core/src/index.ts" />
+
+<DeepDive title="Results and downloads remain in the child’s records">
+
+On settlement, the supervisor scans the child’s entries for published artifacts, saves references in the parent’s task record, releases the concurrency slot, and signals the waiters. It does this for failed or stopped assignments too. A patch published before a later failure can therefore still appear as a download card. The bytes remain in the publishing conversation’s artifact entry. Collection scans the child’s full entry history, so a later continuation can bring earlier published artifacts back into its collected list too. <Source file="packages/core/src/workers.ts" />
+
+A status or wait result reads the child’s saved `AssistantEntry` when its input completed. It returns final text or error information to the parent model and carries task metadata for the browser. The parent’s stream watches active children for approval changes even when no `wait_delegate` call is sleeping. This keeps a child’s approval reachable after the parent finishes its response. <Source file="packages/core/src/workers.ts" /> <Source file="packages/core/src/index.ts" />
+
+</DeepDive>
+
+[Files in, artifacts out](/files-and-artifacts/) follows those downloads and previews. [Workers](/workers/) explains the supervisors, slot records, and independent deadlines beneath these tools.
+
+<Recap>
+
+- Delegation launches independent work and returns immediately; the parent supplies all relevant context.
+- Children inherit runtime choices and an optional shared workspace, but cannot delegate again.
+- Wait, continue, and cancel are separate actions. Stopping the parent response leaves children running.
+
+</Recap>
+
+<Quiz questions={[
+  { q: 'Two children are working when you stop the parent response. What happens?', options: ['Both are canceled', 'They keep running until they settle or are canceled', 'They lose their transcripts'], answer: 1, why: 'Their supervisors belong to the parent conversation, not its current response task.' },
+  { q: 'A timed wait ends while a child is still running. How can you collect it later?', options: ['Wait again using the same ID', 'Launch a duplicate assignment', 'Send directly to the child’s message route'], answer: 0, why: 'The wait timeout leaves the assignment running. Its ID and saved state remain available.' },
+  { q: 'Two children need to edit a project. What should the parent assume?', options: ['Each child gets an isolated checkout', 'The second child cannot write', 'Both use the same workspace and need non-overlapping assignments'], answer: 2, why: 'prepareChild copies the binding, not the files. The instructions require care around concurrent writes.' }
+]} />

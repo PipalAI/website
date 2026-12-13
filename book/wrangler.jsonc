@@ -1,0 +1,8 @@
+{
+  "name": "pipal-book",
+  "compatibility_date": "2026-12-02",
+  "main": "./redirect.mjs",
+  "routes": [
+    { "pattern": "book.pipalai.org", "custom_domain": true }
+  ]
+}

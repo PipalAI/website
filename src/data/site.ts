@@ -10,8 +10,11 @@ export const site = {
     'Pipal is a chat workspace you run yourself. One Node.js process, conversations stored in SQLite, and work that can resume after a restart. Built on Pi Durable.'
 } as const;
 
+/** A page or file under the site's base path. */
+export const asset = (path: string) => import.meta.env.BASE_URL.replace(/\/$/, '') + path;
+
 export const links = {
-  book: 'https://book.pipalai.org/',
+  book: asset('/book/'),
   github: 'https://github.com/PipalAI/pipal',
   shade: 'https://github.com/PipalAI/shade',
   piDurable: 'https://github.com/earendil-works/pi/tree/main/packages/durable',
@@ -23,6 +26,3 @@ export const links = {
 
 /** A chapter of the book, by its slug. The book treats slugs as permanent. */
 export const chapter = (slug: string) => `${links.book}${slug}/`;
-
-/** A file in public/, under the site's base path. */
-export const asset = (path: string) => import.meta.env.BASE_URL.replace(/\/$/, '') + path;

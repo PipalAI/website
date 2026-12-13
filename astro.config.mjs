@@ -1,12 +1,23 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import { bookBase, bookDevPort, site, siteBase } from './site.config.mjs';
 
-// SITE_URL is the public origin, used for canonical and social links.
-// The site lives at www.pipalai.org. The book lives at book.pipalai.org.
-// SITE_BASE lets the site live under a path, for example /pipal-website/ on GitHub Pages.
 export default defineConfig({
-  site: process.env.SITE_URL ?? 'https://www.pipalai.org',
-  base: process.env.SITE_BASE ?? '/',
+  site,
+  base: siteBase,
   trailingSlash: 'always',
-  devToolbar: { enabled: false }
+  devToolbar: { enabled: false },
+  vite: {
+    server: {
+      proxy: {
+        [bookBase]: {
+          target: `http://127.0.0.1:${bookDevPort}`,
+          changeOrigin: true,
+          ws: true
+        }
+      }
+    },
+    // Preview serves the built book from dist/book.
+    preview: { proxy: {} }
+  }
 });
