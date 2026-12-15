@@ -81,7 +81,7 @@ While a child waits for approval, its assignment remains active and retains its 
     { id: 'parent', label: 'Top-level response', layer: 'core' },
     { id: 'child', label: 'Child assignment', layer: 'pi' }
   ]} rows={[
-    { label: 'Initial time', cells: { parent: 'runtime.run_timeout_ms: 120,000 ms by default.', child: 'runtime.worker_timeout_ms: 1,200,000 ms by default.' } },
+    { label: 'Initial time', cells: { parent: '20 minutes by default for each reply (`runtime.run_timeout_ms`).', child: '20 minutes by default for each assignment (`runtime.worker_timeout_ms`).' } },
     { label: 'Tool rounds', cells: { parent: '50 with workspace capabilities, otherwise 20, unless runtime.max_turns overrides it.', child: 'runtime.worker_max_turns: 100 by default.' } },
     { label: 'Capacity', cells: { parent: 'Root admission pool; excludes approval waits and sleeping wait_delegate calls.', child: 'Separate delegated-task pool, bounded by runtime.max_concurrent_runs.' } },
     { label: 'Stop parent', cells: { parent: 'Ends this response.', child: 'Keeps running. Cancel the assignment separately.' } }

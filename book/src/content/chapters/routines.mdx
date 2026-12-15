@@ -50,13 +50,13 @@ You decide on Friday that you want a short project update on Monday morning. You
   <Walkthrough id="routine-trip" title="One prompt without a browser tab" {...alarmTrip} />
 </Figure>
 
-A <Term id="routine">routine</Term> is a named prompt that Pipal sends to the same chat for you. You can ask, “Every weekday at 9 AM in Asia/Kolkata, summarize the open questions in this chat.” Pipal’s instructions tell it to write a self-contained prompt, save it with the routine tools, and confirm the schedule, time zone, and next run only after the tool succeeds. <Source file="packages/core/src/index.ts" />
+A <Term id="routine">routine</Term> is a named prompt that Pipal sends to the same chat for you. You can ask, “Every weekday at 9 AM in Asia/Kolkata, summarize the open questions in this chat.” Core tells the model to call `create_routine` with a self-contained prompt. Only after the call succeeds should it confirm the schedule, time zone, and next run. <Source file="packages/core/src/index.ts" />
 
-You can also say “every morning at 9 AM” without naming a zone. When you send from the web composer, it captures the browser’s time zone, and an accepted message saves it as the chat’s default. The model’s instructions use that default for local dates and times. A zone you explicitly request takes precedence. If no default is available and the request is unclear, the routine instructions tell Pipal to ask. <Source file="packages/web/src/App.svelte" /> <Source file="packages/core/src/index.ts" />
+You can also say “every morning at 9 AM.” When Pipal accepts a message from the web composer, it saves your browser’s time zone as the chat’s default. A zone you name takes precedence. If there’s no default and the zone is unclear, Core tells the model to ask. <Source file="packages/web/src/App.svelte" /> <Source file="packages/core/src/index.ts" />
 
-Routine tools are enabled by default and work without a project workspace. Existing chats receive them on their next accepted message. They manage only the calling chat’s routines; a delegated child cannot use them. You can ask to list, edit, pause, resume, or delete a schedule in that chat. <Source file="packages/core/src/index.ts" /> <Source file="packages/core/src/routines.ts" />
+Routine tools are on by default, even without a project workspace. Existing chats receive them on the next accepted message. You can list, edit, pause, resume, or delete this chat’s routines. Delegated children leave scheduling to the parent. <Source file="packages/core/src/index.ts" /> <Source file="packages/core/src/routines.ts" />
 
-To use the editor, open **Chat options → Routines** in an existing chat. Give the routine a name, write what you want the assistant to do, and choose a schedule and time zone. Both entry points use the same saved routines and scheduler. <Source file="packages/web/src/lib/SidebarChatActions.svelte" /> <Source file="packages/core/src/routines.ts" />
+To save a routine yourself, open **Chat options → Routines → New routine**. Enter a name, prompt, schedule, and time zone. If the host has disabled routine tools, Core asks the model to explain that it can’t save the routine and suggest a prompt and schedule for this editor. <Source file="packages/web/src/lib/Routines.svelte" /> <Source file="packages/core/src/index.ts" />
 
 The editor previews the next occurrence for a new or changed schedule, so you can catch a time zone or weekday you picked by mistake. Changing the schedule alone counts as an edit. Escape keeps the editor open while you have unsaved changes. <Source file="packages/web/src/lib/RoutineEditor.svelte" /> <Source file="packages/web/src/lib/Routines.svelte" />
 
@@ -80,6 +80,8 @@ In a saved chat, open **New routine**. Choose a one-off and enter a future Monda
 </Figure>
 
 For a one-off, Pipal turns your local date and time into one instant. If the clocks go back and that time occurs twice, pick a time that occurs once. Pick a different time if the clocks go forward and skip it. For a repeating routine, a <Term id="cron">cron expression</Term> tells Pipal which times count. `0 9 * * 1-5` means minute zero of hour nine, in every month, on weekdays. The time zone is part of the schedule, so viewing it from a different laptop leaves the calendar rule intact. <Source file="packages/core/src/routine-schedule.ts" /> <Source file="packages/web/src/lib/RoutineEditor.svelte" />
+
+Pipal reads that expression itself. Core tells the model to use **Routines** unless you explicitly ask for an external scheduler. A job you put in the host’s crontab runs outside Pipal and won’t appear in the sidebar’s routine list. <Source file="packages/core/src/index.ts" /> <Source file="packages/core/src/routines.ts" />
 
 <Aside>
 
@@ -106,6 +108,8 @@ The `pipal.routines` extension exposes five model tools. `create_routine` takes 
 The tools share the API’s `createChange()`, `editChange()`, `pauseChange()`, and `removeChange()` functions. `changeIn()` applies the change and rearms the alarm inside the transaction. Before reading a saved tool result or changing anything, `authorize()` rejects disabled routine tools and owned child conversations. A routine ID from another chat cannot select a definition in this one. <Source file="packages/core/src/routines.ts" />
 
 Each mutation is declared `replay: 'safe'`. `mutate()` saves the original JSON result in the task-scoped `pipal.routine-tool-result` document in the same commit as the definition and alarm change. After an interrupted call, replay returns that result instead of making the change again. It can return the original creation result even after someone deleted the routine; it does not recreate it. The persistence tests reopen SQLite between calls and check creation, editing, pausing, and deletion. <Source file="packages/core/src/routines.ts" /> <Source file="packages/core/test/routine-tools.test.ts" />
+
+Suppose the routine was saved but the reply timed out before you saw the confirmation. [**Resume response**](/the-core-runtime/#the-last-outcome-determines-what-you-can-resume) starts a new run. A new `create_routine` call could save a second copy. That’s why `grants()` tells the model to check `list_routines` before trying again. <Source file="packages/core/src/index.ts" /> <Source file="packages/core/test/runtime.test.ts" />
 
 To disable model access, put `pipal.routines` in `extensions.disabled`. If you use a strict `extensions.enabled` allowlist, include it to grant the tools. Core still installs the alarm task, and scheduling through the UI and API remains available when the tools are disabled. [Configuration](/configuration/#extensions-and-their-backends) explains how the host selects capabilities. <Source file="packages/server/src/config.ts" /> <Source file="packages/core/src/index.ts" /> <Source file="packages/core/test/runtime.test.ts" />
 

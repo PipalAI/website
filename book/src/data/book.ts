@@ -11,8 +11,8 @@ export const pipal = {
   name: 'Pipal',
   version: '0.1.0',
   repo: 'https://github.com/PipalAI/pipal',
-  commit: 'd75a80f2a0101f29ca8f33fae5ce24c4548a88d7',
-  commitDate: '2026-12-13',
+  commit: '64a62433017253edde186fac99b8c5fa8cca7aa5',
+  commitDate: '2026-12-14',
   /** Pi packages pinned by Pipal's pnpm catalog. */
   pi: { version: '1.10.0', repo: 'https://github.com/earendil-works/pi', commit: '23b38e60d3506a7fefc2b31db65e680f4d7a8350' }
 } as const;

@@ -84,7 +84,7 @@ const cell = (step: number, lane: number) => `--step:${step}; --lane:${lane}`;
       <div class="eyebrow">Durable by default</div>
       <h2 id="durable-heading">What happens <em>after Send?</em></h2>
     </div>
-    <p>Pipal saves your message and the task of answering it together in SQLite. Follow one reply through a closed tab and a server restart.</p>
+    <p>By default, Pipal gives each reply 20 minutes. It saves the deadline with your message in SQLite, so the clock keeps running through a server restart. If time runs out, choose <strong>Resume response</strong> to start a fresh timer.</p>
   </header>
 
   <figure class="plate" aria-labelledby="durable-caption">

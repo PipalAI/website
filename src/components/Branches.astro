@@ -17,12 +17,12 @@ const branches = [
   {
     title: 'Project access',
     action: 'Compare workspaces', href: chapter('three-ways-to-touch-a-project'),
-    body: 'Set up a workspace on this machine, over SSH, or in Docker. Pipal can read and edit files and run commands there. Docker shell commands run offline. Edits and commands ask for approval by default.'
+    body: 'Work on this machine, over SSH, or in Docker. The Docker shell runs offline. Edits and commands need approval by default. A local build can keep running after Pipal replies. When you switch workspaces, files, background jobs, and routines stay where they started.'
   },
   {
     title: 'Routines',
     action: 'Draft a routine', href: '#routines',
-    body: 'Ask in chat to create or change a schedule. Pipal uses your browser’s timezone unless you name another. Prompts run on the server while the tab is closed, with replies in the same chat. With a bot and channel configured, the outcome can also post to Telegram.'
+    body: 'Ask for a weekday digest or an alert when a service on the Pipal host stops or starts again. Pipal uses your browser’s time zone unless you name another. Connect a Telegram bot to post results to a channel.'
   },
   {
     title: 'Web artifacts',
@@ -32,7 +32,7 @@ const branches = [
   {
     title: 'Extensions',
     action: 'Extend the workspace', href: chapter('extending-the-ui'),
-    body: 'Enable custom host tools or connect an MCP server. Add Svelte 5 components to the workspace, install a theme, or build your own client on the HTTP and streaming API.',
+    body: 'Connect an MCP server or add your own tools. For large catalogs, the model can search for tools and load their definitions as needed. Install a theme, add Svelte 5 components, or build your own client on the HTTP and streaming APIs.',
     example: {
       name: 'Shade',
       description: 'An optional Pipal extension with a terminal-style welcome screen, light and dark palettes, and a Markdown notebook.',
@@ -48,7 +48,7 @@ const branches = [
       <span class="eyebrow">Branches</span>
       <h2 id="branches-title">What you can do <span>in a chat.</span></h2>
     </div>
-    <p>You choose the tools available on your server. Each chat keeps its own model and workspace settings.</p>
+    <p>You choose the tools available on your server. You can switch workspaces in the same chat and keep your draft and model.</p>
   </header>
 
   <ul class="branches" role="list">

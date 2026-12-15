@@ -16,13 +16,21 @@ const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
       <header class="section-head">
         <span class="eyebrow">Routines</span>
         <h2 id="routine-title">Plan your first <em>routine.</em></h2>
-        <p>Ask for a morning update before you sit down to work. Pipal runs the prompt on your server and replies in the same chat, even with your browser closed.</p>
+        <p>Schedule a morning update or ask Pipal to watch a local service like Caddy. Routines run on your server. Replies appear in the same chat even with your browser closed.</p>
       </header>
       <div class="settings" data-settings hidden>
         <label>
           Task
           <select id="routine-task">
             {tasks.map(([title, prompt]) => <option value={prompt}>{title}</option>)}
+            <option value="caddy">Caddy service alerts</option>
+          </select>
+          <Icon name="down" />
+        </label>
+        <label data-service hidden>
+          Check every
+          <select id="routine-interval">
+            {[5, 15, 30].map(minutes => <option value={minutes}>{minutes} minutes</option>)}
           </select>
           <Icon name="down" />
         </label>
@@ -55,13 +63,14 @@ const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
     <div class="preview">
       <div class="preview-title"><Icon name="chat" size={19} /> Prompt preview</div>
       <div class="result" aria-live="polite" aria-atomic="true">
-        <p id="routine-prompt">Every weekday at 9:00 AM in my time zone, {tasks[0][1]}</p>
+        <p id="routine-prompt">Create a Pipal routine. Every weekday at 9:00 AM in my time zone, {tasks[0][1]}</p>
+        <p class="note" data-check-note hidden>Service checks use systemd on Linux or launchd on macOS. The first successful check records whether Caddy is running. Only a change triggers a model call.</p>
         <div class="next" data-next hidden>
           <span>Next run</span>
           <time></time>
         </div>
       </div>
-      <p class="note">This is a preview. To create the routine, paste the prompt into a Pipal chat with a connected model and press Send.</p>
+      <p class="note">Send this prompt in a Pipal chat with a connected model. Check <strong>Routines</strong> for the saved schedule. If routine tools are off, enter the suggested prompt and schedule under <strong>Chat options → Routines → New routine</strong>.</p>
       <div>
         <div class="actions">
           <button class="button primary" type="button" data-copy-prompt hidden>
@@ -80,6 +89,10 @@ const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
   const routine = document.getElementById('routines')!;
   const settings = routine.querySelector<HTMLElement>('[data-settings]')!;
   const task = routine.querySelector<HTMLSelectElement>('#routine-task')!;
+  const timing = routine.querySelector<HTMLElement>('.timing')!;
+  const service = routine.querySelector<HTMLElement>('[data-service]')!;
+  const interval = routine.querySelector<HTMLSelectElement>('#routine-interval')!;
+  const checkNote = routine.querySelector<HTMLElement>('[data-check-note]')!;
   const schedule = routine.querySelector<HTMLSelectElement>('#routine-schedule')!;
   const dayLabel = routine.querySelector<HTMLElement>('[data-day]')!;
   const day = routine.querySelector<HTMLSelectElement>('#routine-day')!;
@@ -103,11 +116,19 @@ const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
   function update() {
     window.clearTimeout(refreshTimer);
     resetFeedback();
+    const monitoring = task.value === 'caddy';
+    timing.hidden = monitoring;
+    service.hidden = checkNote.hidden = !monitoring;
     dayLabel.hidden = schedule.value !== 'weekly';
-    const invalid = !clock.validity.valid || !clock.value;
+    const invalid = !monitoring && (!clock.validity.valid || !clock.value);
     clock.setAttribute('aria-invalid', String(invalid));
     error.hidden = !invalid;
-    copy.disabled = next.hidden = invalid;
+    copy.disabled = invalid;
+    next.hidden = monitoring || invalid;
+    if (monitoring) {
+      preview.textContent = `Create a Pipal routine. Check Caddy on the Pipal host every ${interval.value} minutes. Tell me only when it stops or starts again.`;
+      return;
+    }
     if (invalid) {
       preview.textContent = 'Choose a time to finish your prompt.';
       return;
@@ -126,7 +147,7 @@ const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
         : schedule.value === 'weekdays' ? 'weekday' : 'day';
       const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
       const time = `${hour % 12 || 12}:${clock.value.slice(3, 5)} ${hour < 12 ? 'AM' : 'PM'}`;
-      preview.textContent = `Every ${repeat} at ${time} in ${zone}, ${task.value}`;
+      preview.textContent = `Create a Pipal routine. Every ${repeat} at ${time} in ${zone}, ${task.value}`;
       occurrence.dateTime = date.toISOString();
       occurrence.textContent = date.toLocaleString('en-US', {
         weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
