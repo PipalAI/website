@@ -15,13 +15,13 @@ export const zones = {
     { id: 'browser', label: 'Browser', layer: 'browser', kind: 'process',
       body: '**Checks.** Sign-in issues a session cookie. The host checks the request host and the Origin on writes. **Exposure.** Every session has the full workspace and can change its execution settings. Apps at other paths on the same origin share that browser boundary.',
       children: [
-        { id: 'ui', label: 'UI extension', kind: 'service', layer: 'browser', body: '**Checks.** Installation pins a full Git commit, and the registry checks the extension’s shape. **Exposure.** The bundled code runs with the signed-in page’s privileges.' },
+        { id: 'ui', label: 'UI extension', kind: 'service', layer: 'browser', body: '**Checks.** The installer pins external extensions to a full Git commit. The registry checks every extension’s shape. **Exposure.** The code runs with the signed-in page’s privileges.' },
         { id: 'artifact', label: 'Artifact preview', kind: 'service', layer: 'browser', body: '**Checks.** A sandboxed frame separates the preview from the workspace. A policy blocks ordinary fetches and external resources. **Exposure.** Its scripts can still use browser resources. The policy has no WebRTC restriction.' }
       ] },
     { id: 'host', label: 'Pipal host', kind: 'machine', row: true,
       body: '**Checks.** Node listens on loopback. A reverse proxy supplies public HTTPS. **Exposure.** The service account’s operating-system permissions bound the host process.',
       children: [
-        { id: 'modules', label: 'Host modules', kind: 'service', layer: 'server', body: '**Checks.** TOML names the module to import, and model calls need a host grant. **Exposure.** Module JavaScript runs with the process’s privileges at import time and during calls.' },
+        { id: 'modules', label: 'Host modules', kind: 'service', layer: 'server', body: '**Checks.** The host imports enabled modules and checks their exports. Model calls need a host grant. **Exposure.** Module JavaScript runs with the process’s privileges at import time and during calls.' },
         { id: 'readers', label: 'Read roots', kind: 'folder', layer: 'store', body: '**Checks.** Project and workspace readers limit the paths they can resolve. **Exposure.** Keep credentials outside shared roots and control who can change their directory trees.' },
         { id: 'local', label: 'This machine', kind: 'process', layer: 'server', body: '**Checks.** The owner enables the location and Pipal checks the project binding and approval. **Exposure.** Bash runs as the Pipal service user, with access to that user’s files and network.' },
         { id: 'data', label: 'Private state', kind: 'folder', layer: 'store', body: '**Checks.** Private file modes and a store lock. **Exposure.** The service account and the commands it runs can read the plaintext store.',
@@ -189,11 +189,13 @@ The binding incorporates the transport, destination, user, project name, and dir
 
 ## Local extension code runs with the application’s privileges
 
-The host imports only enabled modules with a configured path. It checks the export’s name and shape after import. A factory can receive a private directory, and the model needs a host grant to call its tools. The imported JavaScript already has the service account’s files, environment, and network, including during startup. The directory is a place to keep module state. It does not restrict what the module can open. [Tools and extensions](/tools-and-extensions/) shows how a module gets loaded. <Source file="packages/server/src/extensions.ts" /> <Source file="packages/core/src/index.ts" />
+The host imports [enabled modules](/tools-and-extensions/) at startup, then checks each export’s name and shape. Module code already has the service account’s access to files, environment and network. A factory’s private directory holds its state without limiting what it can open. The model needs a host grant to call its tools. <Source file="packages/server/src/extensions.ts" /> <Source file="packages/core/src/index.ts" />
 
 An enabled module can also export an HTTP handler. Pipal requires a session and checks Origin on writes to the extension route, then strips Cookie and Authorization before forwarding the request. Any signed-in session can call that route without a conversation-specific permission check. <Source file="packages/server/src/app.ts" /> <Source file="packages/server/src/request-guards.ts" />
 
-A UI extension has the browser half of that authority. Installation copies regular files from a specified full Git commit, the build bundles the extension, and the registry checks its shape after import. A slot can show a fallback when rendering fails. The extension still executes in the signed-in workspace page and can call its API. [Extending the UI](/extending-the-ui/) covers the installation path. <Source file="scripts/ui-extension.mjs" /> <Source file="packages/web/src/lib/load-ui-extensions.ts" /> <Source file="packages/web/src/lib/ExtensionSlot.svelte" />
+For example, every signed-in session can read and edit the same Shade notebook by default. Turning off Shade in **Settings → Extensions** changes only that browser. To close the API for all sessions, disable the [host module](/configuration/#extensions-and-their-backends) and restart Pipal. The saved notes remain on disk. <Source file="packages/server/test/app.test.ts" /> <Source file="tests/browser/shade.spec.ts" />
+
+Pipal bundles Shade and Prompt Starters with the web client. For external UI extensions, the installer copies regular files from a specified full Git commit. The registry checks each extension’s shape after import. A slot can show a fallback when rendering fails. The extension still executes in the signed-in workspace page and can call its API. [Extending the UI](/extending-the-ui/) covers the installation path. <Source file="scripts/ui-extension.mjs" /> <Source file="packages/web/src/lib/load-ui-extensions.ts" /> <Source file="packages/web/src/lib/ExtensionSlot.svelte" />
 
 ## Downloads, previews, and uploads have different checks
 

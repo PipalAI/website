@@ -202,6 +202,21 @@ These routes manage the OpenAI connection separately from workspace access. **Pr
 
 The host strips `Cookie` and `Authorization` before handing the request to the extension. The handler receives the request and the path below its mount. If the reply has no Content Security Policy, the host supplies a sandbox policy. <Source file="packages/server/src/app.ts" /> <Source file="packages/server/test/app.test.ts" />
 
+### Shade Notes
+
+The bundled [Shade notebook](/extending-the-ui/#shade-combines-the-extension-hooks) lives at `/extensions/shade/notes`. All routes below require a session. The host enables the module by default. If you [disable it on the server](/configuration/#extensions-and-their-backends), requests to the notebook return 404 after the usual access checks. <Source file="packages/server/src/config.ts" /> <Source file="packages/server/src/app.ts" />
+
+| Route and contract |
+| --- |
+| `GET /extensions/shade/notes` <br /> **Query** Optional `q`, `limit` (1–500, default 500) and `scope=title` <br /> **Returns** `{notes,total}` with matching summaries and the total number of live notes. Title search returns only IDs and titles. |
+| `POST /extensions/shade/notes` <br /> **Body** `{id?,body?,pinned?,source?}` <br /> **Returns** 201 with the new note. Retry with the same UUID and matching content for 200 with the saved note. <br /> **Errors** 409 if the ID belongs to a changed or deleted note. |
+| `GET /extensions/shade/notes/:id` <br /> **Returns** The full note, including its body and version. |
+| `PATCH /extensions/shade/notes/:id` <br /> **Body** `{version,body?,pinned?}` with at least one change <br /> **Returns** The updated note with the next version. <br /> **Errors** 409 with the current note if another edit won. |
+| `DELETE /extensions/shade/notes/:id` <br /> **Query** Optional `version` <br /> **Returns** `{ok:true}` <br /> **Errors** 409 with the current note for a stale version. |
+| `POST /extensions/shade/notes/:id/restore` <br /> **Returns** The full note. You can restore a deleted note for 30 days. |
+
+The handler accepts a JSON object for creation and edits. A body longer than 1,000,000 Unicode code points gives 413. A missing or deleted note gives 404 on reads, edits and deletes. When saving a selection, the client supplies `source` with the chat URL and title so the note can link back to the passage. <Source file="packages/server/src/extensions/shade/notes.mjs" /> <Source file="packages/web/src/extensions/shade/notes/capture.js" />
+
 For the reasons behind the API’s access checks and stream format, see [Decisions and trade-offs](/design-decisions/).
 
 <Recap>

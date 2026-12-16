@@ -1,0 +1,328 @@
+---
+import Icon from './Icon.astro';
+import { palettes } from '../data/shade';
+import { asset } from '../data/site';
+import { crownLeaf, leftLeaf, rightLeaf, trunk } from '../lib/logo';
+
+const fields = [
+  { id: 'font', label: 'Font', choices: [['system', 'System'], ['jetbrains', 'JetBrains Mono'], ['fira', 'Fira Code']] },
+  { id: 'accent', label: 'Accent', choices: [['accent', 'Theme default'], ['red', 'Red'], ['orange', 'Orange'], ['yellow', 'Yellow'], ['green', 'Green'], ['cyan', 'Cyan'], ['blue', 'Blue'], ['magenta', 'Magenta']] },
+  { id: 'size', label: 'Text size', choices: [['default', 'Default'], ['comfortable', 'Comfortable'], ['compact', 'Compact']] },
+  { id: 'corners', label: 'Corners', choices: [['sharp', 'Sharp'], ['rounded', 'Rounded']] }
+];
+const initial = palettes[0];
+---
+
+<section id="palettes" class="section wrap" aria-labelledby="gallery-title">
+  <header class="section-head">
+    <div>
+      <span class="eyebrow">Appearance</span>
+      <h2 id="gallery-title">Try all <em>{palettes.length} palettes.</em></h2>
+    </div>
+    <p>Shade follows your device by default. It starts with Everforest in dark mode and Catppuccin Latte in light mode. Pick a palette to preview it here.</p>
+  </header>
+
+  <form id="shade-appearance">
+    <div class="palette-controls">
+      <div class="pager">
+        <span data-position></span>
+        <button type="button" data-step="-1" aria-label="Previous palette"><Icon name="arrow" /></button>
+        <button type="button" data-step="1" aria-label="Next palette"><Icon name="arrow" /></button>
+      </div>
+      <fieldset class="picker" disabled>
+        <legend class="visually-hidden">Palette</legend>
+        {['dark', 'light'].map(scheme => (
+          <div class="scheme">
+            <div class="mode"><Icon name={scheme === 'dark' ? 'moon' : 'sun'} size={16} /> {scheme === 'dark' ? 'Dark' : 'Light'}</div>
+            <div class="swatches">
+              {palettes.filter(p => p.scheme === scheme).map(p => (
+                <label class="swatch" data-palette={p.id}>
+                  <input type="radio" name="palette" value={p.id} checked={p === initial} data-name={p.name} data-mode={scheme} />
+                  <span class="sample" aria-hidden="true">
+                    <svg width="48" height="24" viewBox="0 0 48 24" stroke-width="3">
+                      <path d="M1 4h5 M9 4h25" stroke="var(--shade-fg)" />
+                      <path d="M5 12h12 M20 12h8 M31 12h10" stroke="var(--shade-gold)" />
+                      <path d="M5 20h20 M36 4h9" stroke="var(--shade-accent)" />
+                    </svg>
+                    <Icon name="check" class="selected" size={15} />
+                  </span>
+                  {p.name}
+                </label>
+              ))}
+            </div>
+          </div>
+        ))}
+      </fieldset>
+    </div>
+
+    <div class="demo">
+      <div class="sample-chat" data-palette={initial.id} data-mode={initial.scheme} aria-label="Sample conversation" role="group">
+        <div class="bar">
+          <span aria-live="polite" aria-atomic="true" data-name>{initial.name}</span>
+          <div aria-hidden="true">
+            {['red', 'orange', 'yellow', 'green', 'cyan', 'blue', 'magenta'].map(color =>
+              <i style={`background:var(--shade-${color})`}></i>)}
+          </div>
+        </div>
+        <div class="chat">
+          <p class="question">Where does Pipal keep my notes?</p>
+          <strong class="speaker">
+            <svg width="21" height="21" viewBox="0 0 80 80" aria-hidden="true" fill="currentColor">
+              <path d={trunk}/><path d={crownLeaf}/><path d={leftLeaf}/><path d={rightLeaf}/>
+            </svg>
+            Pipal
+          </strong>
+          <p>Shade keeps your notebook in a SQLite file on the host. With the default settings, you’ll find it here.</p>
+          <pre>data/
+└─ extensions/
+   └─ shade/
+      └─ <b>notes.sqlite</b></pre>
+        </div>
+      </div>
+      <div class="controls">
+        {fields.map(field => (
+          <label>{field.label}
+            <select name={field.id}>
+              {field.choices.map(([id, name]) => <option value={id}>{name}</option>)}
+            </select>
+          </label>
+        ))}
+      </div>
+      <div class="hint">
+        <span>Changes apply only to this preview.</span>
+        <button type="reset">Reset</button>
+      </div>
+    </div>
+    <p class="apply">In Pipal, open <a href={asset('/shade-assets/appearance.png')}>Appearance</a> to choose a palette for each mode. For a quick switch, press <kbd>⌘K</kbd> or <kbd>Ctrl+K</kbd> and type the palette name.</p>
+  </form>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#shade-appearance')!;
+  const preview = form.querySelector<HTMLElement>('.sample-chat')!;
+  const title = preview.querySelector<HTMLElement>('[data-name]')!;
+  const picker = form.querySelector<HTMLFieldSetElement>('.picker')!;
+  const choices = Array.from(picker.querySelectorAll('input'));
+  const position = form.querySelector<HTMLElement>('[data-position]')!;
+  picker.disabled = false;
+
+  function refresh() {
+    const index = choices.findIndex(input => input.checked);
+    const choice = choices[index];
+    position.textContent = `${choice.dataset.mode} · ${index + 1} of ${choices.length}`;
+    preview.dataset.palette = choice.value;
+    preview.dataset.mode = choice.dataset.mode;
+    title.textContent = choice.dataset.name!;
+    for (const field of form.querySelectorAll('select')) {
+      preview.dataset[field.name] = field.value;
+    }
+    preview.style.setProperty('--highlight', 'var(--shade-' + preview.dataset.accent + ')');
+  }
+  // On narrow screens the swatches form a horizontal strip.
+  function showSelection() {
+    const swatch = picker.querySelector('input:checked')!.getBoundingClientRect();
+    picker.scrollLeft += swatch.left + swatch.width / 2 - picker.getBoundingClientRect().left - picker.clientWidth / 2;
+  }
+  for (const button of form.querySelectorAll<HTMLButtonElement>('[data-step]')) {
+    button.addEventListener('click', () => {
+      const index = choices.findIndex(input => input.checked);
+      choices[(index + Number(button.dataset.step) + choices.length) % choices.length].click();
+    });
+  }
+  form.addEventListener('change', event => {
+    refresh();
+    if (event.target instanceof HTMLInputElement) showSelection();
+  });
+  form.addEventListener('reset', () => requestAnimationFrame(() => {
+    refresh();
+    showSelection();
+  }));
+  refresh();
+</script>
+
+<style>
+  @font-face {
+    font-family: 'Fira Code';
+    font-weight: 300 700;
+    font-display: swap;
+    src: url('../assets/fira.woff2') format('woff2');
+  }
+  .section-head, form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: var(--space-6) var(--space-8);
+    max-width: none;
+  }
+  .eyebrow { font-family: var(--font-mono); }
+  h2 { margin-bottom: 0; }
+  em { color: var(--accent); }
+  form { margin-top: var(--space-7); row-gap: var(--space-6); align-items: start; grid-template-rows: auto 1fr; }
+  .pager { display: none; }
+  .picker { min-inline-size: 0; margin: 0; border: 0; padding: 0; }
+  .mode, .bar, .speaker, .hint, .bar div { display: flex; align-items: center; }
+  .mode { gap: var(--space-2); margin-bottom: var(--space-4); font: 600 var(--text-small)/1.5 var(--font-ui); }
+  .scheme + .scheme { margin-top: var(--space-5); }
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-4) var(--space-3);
+  }
+  .scheme:last-child .swatches { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .swatch {
+    position: relative;
+    display: block;
+    text-align: center;
+    cursor: pointer;
+    color: var(--ink-soft);
+    font: 500 var(--text-micro)/1.4 var(--font-ui);
+  }
+  .swatch input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; z-index: 1; }
+  .sample {
+    display: grid;
+    position: relative;
+    place-items: center;
+    height: calc(var(--space-7) + var(--space-2));
+    background: var(--shade-bg);
+    margin-bottom: var(--space-2);
+    border-radius: var(--radius-s);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 16%, transparent);
+  }
+  .sample :global(.selected) {
+    display: none;
+    position: absolute;
+    right: var(--space-1);
+    top: var(--space-1);
+    color: var(--shade-fg);
+  }
+  .swatch:has(:checked) { color: var(--ink); font-weight: 700; }
+  input:checked + .sample :global(.selected) { display: block; }
+  .swatch:hover .sample, input:checked + .sample { outline: 2px solid var(--accent); outline-offset: 2px; }
+  input:focus-visible + .sample { outline: 3px double var(--focus); outline-offset: 2px; }
+  .demo { grid-area: 1 / 2 / 3; min-width: 0; }
+  .sample-chat {
+    --highlight: var(--shade-accent);
+    --rounded: 0px;
+    --size: var(--shade-size-default);
+    --face: var(--font-system);
+    --code: var(--font-mono);
+    --tone: oklch(from var(--highlight) max(l, .78) c h);
+    background: var(--shade-bg);
+    color: var(--shade-fg);
+    border-radius: var(--radius-m);
+    font: 400 var(--size)/var(--leading-body) var(--face);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+  .sample-chat[data-mode="light"] { --tone: oklch(from var(--highlight) min(l, .42) c h); }
+  .sample-chat[data-corners="rounded"] { --rounded: var(--radius-s); }
+  .sample-chat[data-font="jetbrains"] { --face: var(--font-mono); }
+  .sample-chat[data-font="fira"] { --face: var(--font-fira); --code: var(--font-fira); }
+  .sample-chat[data-size="comfortable"] { --size: var(--shade-size-comfortable); }
+  .sample-chat[data-size="compact"] { --size: var(--shade-size-compact); }
+  .bar {
+    background: var(--shade-sidebar);
+    justify-content: space-between;
+    padding: var(--space-4) var(--space-5);
+    font-weight: 600;
+  }
+  .bar div { gap: var(--space-1); }
+  i { width: .65em; height: .65em; border-radius: var(--radius-pill); }
+  .chat { padding: var(--space-5); }
+  .question {
+    width: fit-content;
+    max-width: 90%;
+    margin: 0 0 var(--space-5) auto;
+    background: color-mix(in srgb, var(--shade-fg) 8%, var(--shade-bg));
+    border: 1px solid color-mix(in srgb, var(--shade-fg) 25%, var(--shade-bg));
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--rounded);
+  }
+  .speaker { gap: var(--space-1); color: var(--tone); margin-bottom: var(--space-2); }
+  pre {
+    padding: var(--space-3) var(--space-4);
+    background: var(--shade-sidebar);
+    border-radius: var(--rounded);
+    border-inline-start: 2px solid var(--highlight);
+    font-family: var(--code);
+    margin: 0;
+    overflow-x: auto;
+  }
+  pre b { color: var(--tone); }
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3) var(--space-4);
+    margin-top: var(--space-5);
+    font: 550 var(--text-ui)/1.5 var(--font-ui);
+  }
+  select {
+    display: block;
+    font: 450 var(--text-ui)/1.5 var(--font-ui);
+    background: var(--paper-raised);
+    color: var(--ink);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-s);
+    min-height: calc(var(--space-7) - var(--space-1));
+    width: 100%;
+    margin-top: var(--space-1);
+    padding-inline: var(--space-2);
+    cursor: pointer;
+  }
+  .hint { justify-content: space-between; gap: var(--space-3); font: var(--text-ui)/1.5 var(--font-ui); color: var(--ink-soft); }
+  button { color: var(--link); font-weight: 600; padding-block: var(--space-3); }
+  button:hover { text-decoration: underline; }
+  .apply {
+    border-top: 1px solid var(--rule);
+    margin: 0;
+    padding-top: var(--space-4);
+    font: 400 var(--text-small)/1.65 var(--font-ui);
+    color: var(--ink-soft);
+  }
+  kbd { white-space: nowrap; color: var(--ink); }
+  :global(html:not(.js)) .controls, :global(html:not(.js)) .hint { display: none; }
+  .picker:disabled .swatch { pointer-events: none; }
+  @media (max-width: 68rem) {
+    .section-head, form { column-gap: var(--space-6); }
+    .swatches { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media (max-width: 55rem) {
+    .section-head, form { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+    form { margin-top: var(--space-5); }
+    .demo { grid-area: auto; }
+    :global(html.js) .pager { display: flex; align-items: center; gap: var(--space-1); margin-bottom: var(--space-2); }
+    .pager span { margin-right: auto; font: 500 var(--text-ui)/1.5 var(--font-mono); }
+    .pager span::first-letter { text-transform: uppercase; }
+    .pager button {
+      display: grid;
+      place-items: center;
+      width: calc(var(--space-7) - var(--space-1));
+      height: calc(var(--space-7) - var(--space-1));
+      padding: 0;
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius-pill);
+    }
+    .pager button:hover { background: var(--accent-soft); }
+    .pager button:first-of-type :global(svg) { rotate: 180deg; }
+    .mode { display: none; }
+    .picker {
+      display: flex;
+      gap: var(--space-5);
+      overflow-x: auto;
+      padding: var(--space-1) var(--space-1) var(--space-3);
+      scroll-snap-type: x proximity;
+    }
+    .scheme + .scheme { margin-top: 0; }
+    .swatches, .scheme:last-child .swatches {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: calc(var(--space-9) + var(--space-3));
+    }
+    .swatch { scroll-snap-align: center; }
+  }
+  @media (max-width: 35rem) {
+    .chat, .bar { padding: var(--space-4); }
+    .controls { gap: var(--space-3) var(--space-2); }
+    select { padding-inline: var(--space-1); }
+  }
+</style>

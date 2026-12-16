@@ -85,6 +85,8 @@ Sidebar search looks through saved chats on the host. With `pipal.web-search`, a
 
 The index reads committed user and assistant text, along with attached text files. Tool results, compaction summaries, workspace change notices and specialist transcripts stay outside it. If a ticket number appears in a PDF’s extracted text, the number can be in the material Pipal sent to the model without appearing in search. It becomes searchable if the assistant writes it into a saved reply in that chat. <Source file="packages/core/src/transcript-search.ts" /> <Source file="packages/core/src/index.ts" />
 
+If you put the ticket number in a [Shade note](/extending-the-ui/#shade-combines-the-extension-hooks), open **Notes** and use **Search notes**. The notebook searches its own records on the host. A match can come from the note’s title, its text or the title of the chat you saved it from. <Source file="packages/web/src/extensions/shade/Notes.svelte" /> <Source file="packages/server/src/extensions/shade/notes.mjs" />
+
 <Callout type="try" title="Search for a distinctive word you remember">
 
 Try a word from the body of a saved conversation whose title leaves it out. Shorten the word from the end to see whether the prefix still finds the chat. If the chat is archived, switch to **Archived** and try the same search there. <Source file="packages/core/src/transcript-search.ts" /> <Source file="packages/core/src/index.ts" />

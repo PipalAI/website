@@ -1,0 +1,20 @@
+// The IDs match the filenames in Pipal’s Shade themes. See styles/tokens.css for colors.
+export const palettes = [
+  { id: 'shade-everforest', name: 'Everforest', scheme: 'dark' },
+  { id: 'shade-catppuccin', name: 'Catppuccin', scheme: 'dark' },
+  { id: 'shade-ethereal', name: 'Ethereal', scheme: 'dark' },
+  { id: 'shade-gruvbox', name: 'Gruvbox', scheme: 'dark' },
+  { id: 'shade-kanagawa', name: 'Kanagawa', scheme: 'dark' },
+  { id: 'shade-lumon', name: 'Lumon', scheme: 'dark' },
+  { id: 'shade-matte-black', name: 'Matte Black', scheme: 'dark' },
+  { id: 'shade-miasma', name: 'Miasma', scheme: 'dark' },
+  { id: 'shade-nord', name: 'Nord', scheme: 'dark' },
+  { id: 'shade-solitude', name: 'Solitude', scheme: 'dark' },
+  { id: 'shade-starship', name: 'Starship', scheme: 'dark' },
+  { id: 'shade-tokyo-night', name: 'Tokyo Night', scheme: 'dark' },
+  { id: 'shade-vantablack', name: 'Vantablack', scheme: 'dark' },
+  { id: 'shade-catppuccin-latte', name: 'Catppuccin Latte', scheme: 'light' },
+  { id: 'shade-flexoki-light', name: 'Flexoki Light', scheme: 'light' },
+  { id: 'shade-lupine', name: 'Lupine', scheme: 'light' },
+  { id: 'shade-rose-pine', name: 'Rose Pine', scheme: 'light' },
+] as const;

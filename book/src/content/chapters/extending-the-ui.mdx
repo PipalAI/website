@@ -38,7 +38,7 @@ export const install = {
     { from: 'cli', to: 'cli', kind: 'self', label: 'Activate', title: 'One file selects the active revision',
       body: '`.pipal-ui-active/<id>.js` records where the revision came from and re-exports its entry module.' },
     { from: 'vite', to: 'vite', kind: 'self', label: 'Find', title: 'The build follows active pointers',
-      body: 'The Vite glob finds the active external modules. The theme plugin reads the pointer records to find their palettes. The bundled starter module is added separately.' },
+      body: 'The loader starts with Prompt Starters and Shade. Active pointers select external modules, and the theme plugin reads those same records to find their palettes.' },
     { from: 'tab', to: 'hono', label: 'Reload', title: 'The browser requests the rebuilt page',
       body: 'A user reloads after Vite has written the new build to disk.' },
     { from: 'hono', to: 'tab', kind: 'reply', label: 'Built files', title: 'Hono serves the new build',
@@ -77,14 +77,14 @@ export const ways = {
 
 <Lede>
 
-Open a new chat, click **Starters** in the composer, and pick a prompt. It appears in the message box, ready for whatever you want to add. That small button came from a module outside `App.svelte`. Its path into the composer shows where Pipal makes room for your own interface code.
+Open a new chat, click **Starters** in the composer, and pick a prompt. It appears in the message box, ready for whatever you want to add. The button and the welcome panel above it come from two extensions Pipal enables by default. Prompt Starters edits the draft. Shade draws the panel and gives you a Markdown notebook you can use across chats.
 
 </Lede>
 
 <Learn>
 
 - Choose between a theme, a workspace contribution, and a replacement client.
-- Follow a bundled command and component to the draft they edit.
+- Follow a prompt into the composer and a note from the chat to disk.
 - Trace a reviewed Git commit into the web build and see what a browser switch does.
 - Identify the trust you place in an installed extension.
 
@@ -96,9 +96,9 @@ Open a new chat, click **Starters** in the composer, and pick a prompt. It appea
   <Compare id="ways-to-extend" title="Three ways to change the workspace" {...ways} />
 </Figure>
 
-If the workspace already does what you want, a theme can change how it looks. For a new action, a UI extension can register a command or put a component in a <Term id="ui-slot">UI slot</Term>, a named place in the existing screen. The extension interface adds to the workspace at these hooks. To replace the composer or transcript, edit the workspace or build a client against the server’s HTTP routes. The server supplies callable tools such as `read_url`, which Pipal can use through the default `pipal.public-web` extension, as [Tools and extensions](/tools-and-extensions/) shows. <Source file="packages/web/src/lib/ui-extensions.ts" /> <Source file="packages/server/src/public-web.ts" />
+If the workspace already does what you want, a theme can change how it looks. For a new action, a UI extension can register a command or put a component in a <Term id="ui-slot">UI slot</Term>, a named place in the existing screen. To replace the composer or transcript, edit the workspace or build a client against the server’s HTTP routes. <Source file="packages/web/src/lib/ui-extensions.ts" />
 
-The slots follow the parts of the screen you already know. `sidebar` goes above the navigation footer, `headerActions` goes before Appearance, and `newConversation` appears below the welcome heading. On a phone, opening the keyboard reduces the room above the composer. The welcome region scrolls with its end next to the input, so put the extension’s most important control last. <Source file="packages/web/src/App.svelte" /> <Source file="docs/customization.md" />
+The slots follow the parts of the screen you already know. `sidebar` goes above the navigation footer, `headerActions` goes before Appearance, and `newConversation` goes in the welcome area above the composer. On a phone, opening the keyboard reduces the room above the composer. The welcome region scrolls with its end next to the input, so put the extension’s most important control last. <Source file="packages/web/src/App.svelte" /> <Source file="docs/customization.md" />
 
 `appearance` puts content inside the Appearance picker, and `composerActions` sits in the toolbar beside Runtime. <Source file="packages/web/src/lib/AppearancePicker.svelte" /> <Source file="packages/web/src/App.svelte" />
 
@@ -133,11 +133,45 @@ In a new chat with **Starters** enabled, type a few words, pick a starter from i
 
 <DeepDive title="A rejected module leaves its command names available">
 
-`loadUiExtensions()` sorts the enabled IDs and starts the imports together. It walks the settled results in that sorted order. The default export’s ID has to match its registered name. IDs start with a lowercase letter and can continue with lowercase letters, digits, dots, underscores, or hyphens. Slash names use the same initial letter after the slash, with lowercase letters, digits, underscores, or hyphens to follow. The loader also checks that slot fields and search, when present, are functions. <Source file="packages/web/src/lib/load-ui-extensions.ts" />
+`loadUiExtensions()` sorts the enabled IDs and starts the imports together. It walks the settled results in that sorted order. The default export’s ID has to match its registered name. IDs start with a lowercase letter and can continue with lowercase letters, digits, dots, underscores, or hyphens. Slash names use the same initial letter after the slash, with lowercase letters, digits, underscores, or hyphens to follow. The loader checks that slot fields and search, when present, are functions. If the module sets `usesHostExtensions`, its value must be a boolean. <Source file="packages/web/src/lib/load-ui-extensions.ts" />
 
 Suppose two modules both claim `/checklist`. The first valid one in ID order gets the name. The second module fails as a unit, including any valid slot it also offered. Names are committed only after every command in the module passes validation, so a broken module claims none. Built-in slash names are reserved before any imports register. An import or validation failure appears under **Browser extension errors** in **Settings → Extensions**. The registry test makes this concrete. One module lists an available name and then collides with a built-in name. A later valid module still gets the first name. <Source file="packages/web/src/App.svelte" /> <Source file="packages/web/src/lib/load-ui-extensions.ts" /> <Source file="packages/web/src/lib/Settings.svelte" /> <Source file="packages/web/test/load-ui-extensions.test.ts" />
 
 Once a command is registered, a throwing availability check hides that command and logs the error. If a search hook fails, App logs the error and omits that hook’s results. App’s `setDraft()` also checks that the chat has stayed the same and the draft is still editable. If an asynchronous command finishes after you switch chats, its old context can’t use that function to write into the new draft. <Source file="packages/web/src/lib/ui-extensions.ts" /> <Source file="packages/web/src/App.svelte" />
+
+</DeepDive>
+
+## Shade combines the extension hooks
+
+In a new chat, look above “What are we working on?” for the selected model and your appearance settings. Open **Enabled features** to see which extensions run in the browser and which the server offers. While Shade’s panel is visible, `Home.svelte` hides the usual **New conversation** heading. <Source file="packages/web/src/extensions/shade/Home.svelte" />
+
+Pipal bundles Shade alongside Prompt Starters. In Shade’s entry file, look for `newConversation` and `appearance`. One fills the welcome area and the other adds controls to the picker. <Source file="packages/web/src/lib/bundled-ui-extensions.ts" />
+
+```ts title="packages/web/src/extensions/shade/index.ts" source
+export default {
+  id: 'shade',
+  usesHostExtensions: true,
+  appearance: Appearance,
+  newConversation: Home,
+  headerActions: HeaderActions,
+  commands: [...appearanceCommands, ...noteCommands],
+  search: searchNotes
+} satisfies UiExtension;
+```
+
+**Save a passage.** Select part of a reply and choose **Save note**. Shade turns the selection into Markdown and keeps a link to the first selected message. If you select only tool output, the link goes to the chat. Open the note and choose **Insert into message** to append the text to your draft. <Source file="packages/web/src/extensions/shade/notes/capture.js" /> <Source file="packages/web/src/extensions/shade/Notes.svelte" />
+
+**Find it again.** The quick switcher searches note titles. The search box in **Notes** also checks the body and the title of the source chat. <Source file="packages/web/src/extensions/shade/notes/commands.ts" /> <Source file="packages/server/src/extensions/shade/notes.mjs" />
+
+Signed-in browsers on the same Pipal instance share one notebook. Shade’s [host module](/tools-and-extensions/#the-clock-can-be-your-first-host-module) saves notes in `extensions/shade/notes.sqlite` under Pipal’s data directory. It handles HTTP requests and gives the model no tools to read your notes. <Source file="packages/server/src/extensions.ts" /> <Source file="packages/server/src/extensions/shade/notes.mjs" />
+
+<DeepDive title="How Shade knows whether to show Notes">
+
+When a registered module sets `usesHostExtensions: true`, `App.svelte` requests the list of available extensions with `GET /api/v1/extensions` after sign-in. It shares the list through `context.hostExtensions`. Opening **Enabled features** asks for a fresh list. A failed refresh leaves the last successful list in place. <Source file="packages/web/src/App.svelte" /> <Source file="packages/web/src/extensions/shade/Home.svelte" />
+
+The server enables Shade’s notebook by default. If you put `"shade"` in `extensions.disabled` or leave it out of a strict `extensions.enabled` list, the browser can still draw the welcome panel and apply themes. The Notes button, `/notes`, `/new-note` and title search all depend on `notesAvailable()`. It looks for `shade` in `context.hostExtensions`. <Source file="packages/server/src/config.ts" /> <Source file="packages/web/src/extensions/shade/HeaderActions.svelte" /> <Source file="packages/web/src/extensions/shade/notes/commands.ts" />
+
+When you save a selection, the browser posts it to `/api/v1/extensions/shade/notes`. After checking the session, Hono looks up the handler for `shade`. If the handler is missing, Hono returns `404`. <Source file="packages/web/src/extensions/shade/notes/api.js" /> <Source file="packages/server/src/app.ts" />
 
 </DeepDive>
 
@@ -147,7 +181,7 @@ Once a command is registered, a throwing availability check hides that command a
   <Walkthrough id="extension-install" title="From reviewed commit to browser" {...install} />
 </Figure>
 
-Start with a local Git checkout for the extension, with one `index.ts` or `index.js` at its root. From Pipal’s checkout, pass the ID the module exports, the extension repository root, and the full commit ID you reviewed. For example, with a reviewed `checklist` extension next door, the two commands are as follows. Replace the placeholder with the actual commit ID. <Source file="scripts/ui-extension.mjs" />
+An external extension needs a local Git checkout with one `index.ts` or `index.js` at its root. Suppose you reviewed a `checklist` extension in the folder next to Pipal. From Pipal’s checkout, pass its exported ID, repository root and full commit ID to the installer. Replace `<full-commit>` with the ID you reviewed. <Source file="scripts/ui-extension.mjs" />
 
 ```sh
 pnpm ui-extension enable checklist ../pipal-checklist '<full-commit>'
@@ -186,15 +220,23 @@ In **Settings → Extensions**, uncheck an ID under **Browser extensions** and c
 
 <Callout type="gotcha" title="Removing it from the build takes a rebuild">
 
-The browser switch affects this browser’s next load of the workspace. To remove an external extension from a fresh build, run `pnpm ui-extension disable checklist`, rebuild, and reload. The installer removes the active pointer and keeps the saved revision for rollback. For the bundled prompt starters, use the browser switch. The CLI reserves that ID. <Source file="scripts/ui-extension.mjs" /> <Source file="packages/web/src/lib/load-ui-extensions.ts" />
+The browser switch affects this browser’s next load of the workspace. To remove an external extension from a fresh build, run `pnpm ui-extension disable checklist`, rebuild, and reload. The installer removes the active pointer and keeps the saved revision for rollback. Use the browser switch for the bundled `prompt-starters` and `shade` modules. <Source file="scripts/ui-extension.mjs" /> <Source file="packages/web/src/lib/load-ui-extensions.ts" />
 
 </Callout>
 
+<DeepDive title="If you installed Shade before Pipal bundled it">
+
+An existing Git pin for `shade` still selects the browser module and its palettes. To switch to the bundled copy, run `pnpm ui-extension disable shade` from the Pipal root, rebuild and reload. Here `disable` removes the old pointer. The loader then uses the bundled module. <Source file="scripts/ui-extension.mjs" /> <Source file="packages/web/src/lib/load-ui-extensions.ts" /> <Source file="packages/web/vite.config.ts" />
+
+The server makes its own choice. A `shade` path in `[extensions.modules]` takes precedence and still needs explicit enablement. Remove that path to use the bundled notebook. With default extensions, remove the redundant `"shade"` from `extensions.add`. With a strict allowlist, keep `"shade"` in `extensions.enabled`. Restart Pipal and reload the workspace. <Source file="packages/server/src/config.ts" /> <Source file="packages/web/src/extensions/shade/README.md" />
+
+</DeepDive>
+
 ## The page picks its palette before Svelte starts
 
-Open **Appearance** to choose a <Term id="palette">palette</Term> for light or dark whenever more than one is available for that scheme. <Source file="packages/web/src/lib/AppearancePicker.svelte" />
+By default, the workspace follows your device. Shade supplies 17 <Term id="palette">palettes</Term>, with Everforest selected for dark mode and Catppuccin Latte for light. Open **Appearance** to change either one. Under **Shade preferences**, you can also change the font or hide the home panel while keeping Notes. <Source file="README.md" /> <Source file="packages/web/src/extensions/shade/Appearance.svelte" />
 
-The built-in files live in `packages/web/src/themes/light/` and `packages/web/src/themes/dark/`. The build looks for the same folders under an active extension’s `themes/` directory. The filename supplies the palette ID. Write selectors that match `data-scheme` and `data-palette` on the page root, as the built-in palettes do. The plugin leaves selector scoping to the stylesheet. <Source file="packages/web/vite.config.ts" /> <Source file="packages/web/src/themes/light/pipal.css" />
+To add a palette, put a CSS file in your extension’s `themes/light/` or `themes/dark/` folder. The filename supplies the palette ID. For example, `shade-everforest.css` uses the selector `[data-scheme="dark"][data-palette="shade-everforest"]`. The same selector colors the page and its swatch in the picker. <Source file="packages/web/src/extensions/shade/themes/dark/shade-everforest.css" /> <Source file="packages/web/src/lib/AppearancePicker.svelte" />
 
 The `pipal-workspace-assets` Vite plugin discovers the CSS when you build and writes the available palettes into the page as metadata. It also adds `appearance-init.js` as a script from the workspace’s own origin. The blocking script in the head restores your choice and sets the root attributes before Svelte starts. Loading it from the workspace’s origin satisfies the page’s Content Security Policy for scripts. That lets a saved dark palette appear on the opening screen. <Source file="packages/web/vite.config.ts" /> <Source file="packages/web/index.html" />
 
@@ -206,28 +248,11 @@ In **System** mode, the browser follows the device’s light or dark preference 
 
 <DeepDive title="A single page-load decision applies to CSS and JavaScript">
 
-The plugin generates a stylesheet per owner with palettes, whether Pipal itself or an extension. It requires lowercase kebab-case filenames and rejects duplicate IDs within a scheme at build time, even when a browser would disable one of the owners. It uses an opening `Theme:` comment for the display label when present. A `/* Preferred theme */` line marks a default candidate. `appearance-init.js` takes the first preferred palette still in the catalog for a scheme and otherwise falls back to `pipal` when the saved choice is missing or invalid. <Source file="packages/web/vite.config.ts" /> <Source file="packages/web/src/appearance-init.js" />
+The plugin generates one stylesheet per extension that supplies palettes. It requires lowercase kebab-case filenames and rejects duplicate IDs within a scheme at build time, even when a browser would disable one of the owners. It uses an opening `Theme:` comment for the display label when present. A `/* Preferred theme */` line marks a default candidate. The plugin lists Git installs before bundled extensions. If the saved choice is missing or invalid, `appearance-init.js` picks the first preferred palette for that scheme from the enabled extensions. If none qualifies, it removes `data-palette` and the workspace uses its base colors. <Source file="packages/web/vite.config.ts" /> <Source file="packages/web/src/appearance-init.js" />
 
-The generated head contains preload links and initially disabled stylesheets for extension palettes. The preload can fetch the CSS even if the extension is disabled in this browser. The initializer reads the stored switches, removes palette metadata and stylesheet tags for disabled IDs, enables the other extension stylesheets, and records the disabled IDs on the document root. `App.svelte` reads that list before it calls the module loader. Palette filtering depends on the saved switches, so a module that fails JavaScript registration can still have a palette in the picker. The picker reads the surviving metadata through `palettesFor()` and listens for appearance updates through the store in `appearance.ts`. <Source file="packages/web/vite.config.ts" /> <Source file="packages/web/src/appearance-init.js" /> <Source file="packages/web/src/App.svelte" /> <Source file="packages/web/src/lib/load-ui-extensions.ts" /> <Source file="packages/web/src/lib/appearance.ts" />
+The generated page starts with the extension stylesheets disabled. The initializer reads the stored switches, removes palette metadata and stylesheet tags for disabled IDs, enables the other extension stylesheets, and records the disabled IDs on the document root. `App.svelte` reads that list before it calls the module loader. Palette filtering depends on the saved switches, so a module that fails JavaScript registration can still have a palette in the picker. The picker reads the surviving metadata through `palettesFor()` and listens for appearance updates through the store in `appearance.ts`. <Source file="packages/web/vite.config.ts" /> <Source file="packages/web/src/appearance-init.js" /> <Source file="packages/web/src/App.svelte" /> <Source file="packages/web/src/lib/load-ui-extensions.ts" /> <Source file="packages/web/src/lib/appearance.ts" />
 
 </DeepDive>
-
-## Shade combines the extension hooks
-
-Pipal’s README introduces [Shade](https://github.com/PipalAI/shade/tree/67972894fbbdfb6d0e35aeaac33cc8411412976f) as an optional extension. Its [screenshots](https://github.com/PipalAI/shade/blob/67972894fbbdfb6d0e35aeaac33cc8411412976f/README.md) show a terminal-inspired welcome screen, appearance controls, and a Markdown notebook. The links in this example pin Shade to revision `6797289`. <Source file="README.md" />
-
-| What you see | Pipal hook | Shade source |
-| --- | --- | --- |
-| A runtime and workspace summary in a new chat | `newConversation` | [Home.svelte](https://github.com/PipalAI/shade/blob/67972894fbbdfb6d0e35aeaac33cc8411412976f/Home.svelte) |
-| Font, accent, and text size controls | `appearance` | [Appearance.svelte](https://github.com/PipalAI/shade/blob/67972894fbbdfb6d0e35aeaac33cc8411412976f/Appearance.svelte) |
-| A Notes button that opens the notebook | `headerActions` | [Notes.svelte](https://github.com/PipalAI/shade/blob/67972894fbbdfb6d0e35aeaac33cc8411412976f/Notes.svelte) |
-| `/new-note` and note-title search in the quick switcher | `commands` and `search` | [notes/commands.js](https://github.com/PipalAI/shade/blob/67972894fbbdfb6d0e35aeaac33cc8411412976f/notes/commands.js) |
-
-Start with Shade’s [index.ts](https://github.com/PipalAI/shade/blob/67972894fbbdfb6d0e35aeaac33cc8411412976f/index.ts): it connects those components and actions to the `UiExtension` fields you have already seen. Its light and dark palettes use the extension theme discovery described above. Together, these pieces show how you can give the existing workspace a distinct appearance and add a feature through its extension hooks. <Source file="packages/web/src/lib/ui-extensions.ts" /> <Source file="packages/web/vite.config.ts" />
-
-The notebook also has a server half. Shade’s [host/notes.mjs](https://github.com/PipalAI/shade/blob/67972894fbbdfb6d0e35aeaac33cc8411412976f/host/notes.mjs) exports a factory that receives `dataDir`, stores notes in `notes.sqlite` there, and returns an HTTP handler. Pipal supplies that directory under `extensions/shade/` in its configured data directory. This is the host-module mechanism described in [Tools and extensions](/tools-and-extensions/#the-clock-can-be-your-first-host-module). <Source file="packages/server/src/extensions.ts" />
-
-To try the complete example, follow Shade’s [installation instructions at this revision](https://github.com/PipalAI/shade/blob/67972894fbbdfb6d0e35aeaac33cc8411412976f/README.md#install). Enabling its browser code and enabling its notes host module are separate steps: the host loads modules selected in `config.toml`. <Source file="packages/server/src/config.ts" />
 
 ## A replacement client keeps the server API
 
@@ -241,7 +266,7 @@ A button can fill the draft before you ever send it. Once you do send it, where 
 
 <Recap>
 
-- A UI extension contributes browser actions, search, and components to places the workspace already provides.
+- Prompt Starters and Shade run by default. Shade checks the server’s extension list before it offers Notes.
 - The installer pins a commit, the build follows active pointers, and browser switches apply at reload.
 - Themes change styles before Svelte starts. A replacement client can own the screen and still use Pipal’s HTTP API and event stream.
 
@@ -255,10 +280,10 @@ A button can fill the draft before you ever send it. Once you do send it, where 
     why: 'Enable copies the reviewed commit and writes a pointer to its snapshot. Choosing a different revision requires changing that pointer through the installer.'
   },
   {
-    q: 'You switch off an installed extension in Settings and reload. Another browser still offers its command. Why?',
-    options: ['The switch is local to your browser and the extension still ships in the build', 'The command must be deleted separately in Settings', 'Commands are unaffected by browser switches'],
+    q: 'You turn off Shade in Settings and reload. What happens when you open Pipal in another browser with Shade enabled?',
+    options: ['You can still open the same notebook', 'You see the welcome panel but the server has stopped serving notes', 'You start with an empty notebook for that browser'],
     answer: 0,
-    why: 'On reload, your browser skips the disabled module before import. Other browsers keep their own preferences.'
+    why: 'The browser switch only affects imports and palettes in that browser. The host still serves the shared notebook to signed-in browsers.'
   },
   {
     q: 'An extension imports successfully and passes the registry checks. What access does it have?',

@@ -26,7 +26,10 @@ export const checkout = [
         {name: 'workspace-locations.ts', note: 'Opens locations and routes tool calls'},
         {name: 'project-tool-definitions.ts', note: 'Shared tool definitions for Bash and Git clone'},
         {name: 'project-shell.ts', note: 'Runs isolated Docker tools'},
-        {name: 'public-web.ts', note: 'Optional host tools for Exa search and Jina Reader'}
+        {name: 'public-web.ts', note: 'Host tools for Exa search and Jina Reader'},
+        {name: 'extensions/', note: 'Host modules', children: [
+          {name: 'shade/', children: [{name: 'notes.mjs', note: 'HTTP routes and SQLite storage for Notes'}]}
+        ]}
       ]},
       {name: 'test/', kind: 'dir', note: 'Routes, startup and tools'}
     ]},
@@ -34,6 +37,10 @@ export const checkout = [
       {name: 'src/', open: true, children: [
         {name: 'main.ts', note: 'Mounts the app'},
         {name: 'App.svelte', note: 'The chat workspace', body: 'This is where a send starts and where the selected chat’s view arrives from its event stream.'},
+        {name: 'extensions/', note: 'Bundled UI extensions', children: [
+          {name: 'prompt-starters/', kind: 'dir', note: 'Editable prompts'},
+          {name: 'shade/', kind: 'dir', note: 'New chat panel, palettes and Markdown notebook'}
+        ]},
         {name: 'lib/', note: 'Components and client helpers', children: [
           {name: 'DeveloperWorkspace.svelte', note: 'The Settings → Workspace panel'},
           {name: 'workspace-choice.ts', note: 'Location options, remembered projects and Docker shell hint'}
@@ -48,7 +55,7 @@ export const checkout = [
   {name: 'docs/', kind: 'dir', note: 'Operator guides and decisions'},
   {name: 'deploy/', note: 'Deployment examples', children: [{name: 'linux/', kind: 'dir', note: 'Caddy and systemd files'}]},
   {name: 'examples/', note: 'Code to read or adapt', children: [{name: 'tools/', children: [{name: 'clock.mjs', note: 'A host tool example'}]}]},
-  {name: 'scripts/', note: 'Project utilities', children: [{name: 'ui-extension.mjs', note: 'Enables or disables UI extensions'}]},
+  {name: 'scripts/', note: 'Project utilities', children: [{name: 'ui-extension.mjs', note: 'Manages external UI extensions'}]},
   {name: 'tests/', note: 'Across package boundaries', children: [
     {name: 'browser/', kind: 'dir', note: 'Browser flows'},
     {name: 'recovery.test.ts', note: 'Process-death recovery'},

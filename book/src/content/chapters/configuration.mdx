@@ -32,7 +32,7 @@ export const configuration = [
   { id: 'extensions', label: 'Customize capabilities', text: '[extensions]', body: 'add keeps the defaults and includes named capabilities. disabled removes named capabilities. This example swaps the clock implementation while keeping web, delegation and project tools.' },
   { text: '\nadd = ["example.clock"]\ndisabled = ["pipal.clock"]\n# coding_root = "./my-project"\n# workspace_root = "./workspace"\n' },
   { text: '\n' },
-  { id: 'modules', label: 'Module paths', text: '[extensions.modules]', body: 'Quotes keep the dotted extension name together as one key. The path is registered here. Pipal automatically receives enabled modules. Disable pipal.clock before enabling example.clock: both define current_time.' },
+  { id: 'modules', label: 'Module paths', text: '[extensions.modules]', body: 'Quotes keep the dotted extension name together as one key. This table gives the host the path to the clock module. The add list above tells it to load the module. Both clocks define current_time, so disable pipal.clock when enabling example.clock.' },
   { text: '\n"example.clock" = "./examples/tools/clock.mjs"\n' },
   { text: '\n' },
   { id: 'docker', label: 'Docker backend', text: '[extensions.project_shell]', body: 'The engine needs a local Linux image and a writable plain local volume. Choose this table or the SSH recipe below. Pipal rejects a file with both.' },
@@ -160,7 +160,9 @@ The [Telegram chapter](/telegram/) follows each destination from setup through d
 
 ## Extensions and their backends
 
-The host list selects the capabilities available to the shared agent. Project tools also need a matching workspace binding, and delegated children cannot delegate again or manage routines. [Tools and extensions](/tools-and-extensions/) follows these checks. <Source file="packages/core/src/index.ts" />
+The host list controls which extensions Pipal loads. Some give the agent tools. Project tools also need a matching workspace binding, and delegated children cannot delegate again or manage routines. [Tools and extensions](/tools-and-extensions/) follows these checks. <Source file="packages/server/src/config.ts" /> <Source file="packages/core/src/index.ts" />
+
+**Shade Notes.** Pipal serves the [Markdown notebook](/extending-the-ui/#shade-combines-the-extension-hooks) by default. To turn it off for everyone, add `"shade"` to `extensions.disabled`, restart Pipal and reload the page. The welcome panel and palettes still work. If you use a strict `extensions.enabled` list, include `"shade"` to keep Notes available. <Source file="packages/server/test/extension-config.test.ts" /> <Source file="tests/browser/shade.spec.ts" />
 
 `pipal.routines` gives top-level chats scheduling tools by default, without a workspace. Opt out with `extensions.disabled`, or include it in a strict `extensions.enabled` list to grant access. UI and API scheduling remain available when these tools are disabled. <Source file="packages/server/src/config.ts" /> <Source file="packages/core/src/index.ts" />
 
@@ -170,10 +172,10 @@ The operator describes the **SSH machine** or **Docker** destination in TOML. Th
 
 | Key | Type | Default | Accepted values and effect |
 | --- | --- | --- | --- |
-| `extensions.add` | Array of nonblank strings | `[]` | Adds to the nine defaults, including future defaults. |
+| `extensions.add` | Array of nonblank strings | `[]` | Adds named extensions and inherits future defaults. |
 | `extensions.disabled` | Array of nonblank strings | `[]` | Removes named capabilities from the defaults. Cannot overlap `add`. |
 | `extensions.enabled` | Array of nonblank strings | Unset | Strict allowlist replacing all defaults. Logs a warning. Cannot coexist with `add` or `disabled`, even if empty. |
-| `extensions.modules` | Name-to-path table | Empty | Maps nonblank custom names to local module paths. Names and paths are trimmed. Only enabled modules load. Built-in names are reserved. |
+| `extensions.modules` | Name-to-path table | Empty | Maps custom names to local module paths. Names and paths must be nonblank. Both are trimmed. A `shade` entry overrides the bundled path and requires explicit enablement. |
 | `mcp.config` | Path string | Unset | Required in `[mcp]`. JSON file of Streamable HTTP endpoints, relative to the TOML file. [Example and host grant](/mcp-tools/#connect-a-server-and-grant-its-tools-to-pipal). |
 | `extensions.workspace_root` | Path string | Unset | Required with `pipal.workspace`. Dedicated read-only text root. |
 | `extensions.coding_root` | Path string | Unset | Required with `pipal.project-read`. Host project directory for reading and search. |
@@ -210,7 +212,9 @@ Canonical here means the Linux path already has its normalized spelling, with no
 
 The loader trims extension names and rejects duplicates. For `add` and `disabled`, it also resolves `pipal.project-shell` to `pipal.bash` before checking duplicates and overlaps. A name cannot be both added and disabled. Strict `enabled` lists retain their earlier alias-collapse behavior. The retired `pipal.powershell` entry is ignored with a warning. <Source file="packages/server/src/config.ts" />
 
-Unknown disabled names fail validation. A disabled custom module must have a registered path; a disabled `mcp.<server>` name needs `[mcp]` and a valid name. Disabling alone neither imports the module nor opens the MCP file. Enabled local modules need paths, and module keys must be unique after trimming. Built-ins cannot be replaced. <Source file="packages/server/src/config.ts" /> <Source file="packages/server/test/extension-config.test.ts" />
+Unknown disabled names fail validation. A disabled custom module must have a registered path. A disabled `mcp.<server>` name needs `[mcp]` and a valid name. Disabling alone neither imports the module nor opens the MCP file. Module keys must be unique after trimming. The loader reserves built-in names such as `pipal.clock`. <Source file="packages/server/src/config.ts" />
+
+If you installed Shade separately, check `[extensions.modules]`. A `shade` path there tells `loadConfig()` to skip the bundled module. To use that file, select `"shade"` in `add` or in your strict `enabled` list. A path alone leaves Notes off. To switch to the bundled module, remove the path, keep `"shade"` in any strict allowlist and restart Pipal. <Source file="packages/server/src/config.ts" /> <Source file="packages/server/test/extension-config.test.ts" />
 
 With `[mcp]` present, Pipal reserves `mcp.` names for <Term id="mcp">Model Context Protocol (MCP)</Term> servers. It resolves each selected name against `mcpServers` in the JSON file. Each HTTP entry accepts `"auto"` (the default) or `"2026-07-28"` in its `protocol` field. A missing entry or an unset `${VAR}` referenced in its headers stops startup. If discovery fails, Pipal warns and starts with an empty catalog for that server. <Source file="packages/server/src/mcp-config.ts" /> <Source file="packages/server/src/mcp.ts" />
 

@@ -62,7 +62,7 @@ Either development workspace lets another chat on the same project reuse its che
 
 ## The UI
 
-**Bundle UI extensions at build time.** The installer activates a snapshot of the exact commit the operator supplies, and Vite bundles its code into the client. The page can keep a same-origin script policy. Changing the installed set takes a rebuild and reload. A browser can disable an installed extension for its workspace and apply that choice on reload. See [Extending the UI](/extending-the-ui/). <Source file="scripts/ui-extension.mjs" /> <Source file="packages/web/src/lib/load-ui-extensions.ts" /> <Source file="packages/web/src/lib/extension-preferences.ts" /> <Source file="packages/web/index.html" />
+**Bundle UI extensions at build time.** Vite bundles Prompt Starters and Shade with the client. For an external extension, the installer selects the exact commit the operator supplies. The page can keep a same-origin script policy. Changing the installed set takes a rebuild and reload. A browser can disable an installed extension for its workspace and apply that choice on reload. See [Extending the UI](/extending-the-ui/). <Source file="scripts/ui-extension.mjs" /> <Source file="packages/web/src/lib/load-ui-extensions.ts" /> <Source file="packages/web/src/lib/extension-preferences.ts" /> <Source file="packages/web/index.html" />
 
 <Recap>
 

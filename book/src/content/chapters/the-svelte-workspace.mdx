@@ -65,7 +65,8 @@ export const files = [
     { name: 'src/', open: true, children: [
       { name: 'main.ts', note: 'Browser entry point' },
       { name: 'App.svelte', note: 'Workspace state and layout' },
-      { name: 'lib/', kind: 'dir', note: 'Views and browser helpers' }
+      { name: 'lib/', kind: 'dir', note: 'Views and browser helpers' },
+      { name: 'extensions/', kind: 'dir', note: 'Prompt Starters and Shade' }
     ] },
     { name: 'public/', open: true, children: [
       { name: 'manifest.webmanifest', note: 'App name, scope and icons' },
@@ -103,11 +104,13 @@ You leave half a sentence in one chat, open a second chat, and come back to find
 
 When you open Pipal, `packages/web/index.html` puts “Opening workspace…” in the page. The browser entry point, `src/main.ts`, clears that placeholder and mounts `App.svelte`, the root component, into `#app`. From there App decides which screen the tab can show. <Source file="packages/web/index.html" /> <Source file="packages/web/src/main.ts" />
 
-App starts importing UI extensions as it initializes. On mount it sends five parallel GET requests under `/api/v1/` at the build’s base path. They fetch `models`, `agent`, `conversations`, `providers/openai/status`, and `access`. After all five succeed, App waits for the extension registry, restores drafts, switches to `ready`, and resolves the chat from the address bar. <Source file="packages/web/src/App.svelte" />
+App starts importing UI extensions as it initializes. On mount it sends five parallel GET requests under `/api/v1/` at the build’s base path. They fetch `models`, `agent`, `conversations`, `providers/openai/status`, and `access`. After all five succeed, App waits for the extension registry, restores drafts, switches to `ready`, and resolves the chat from the address bar. With Shade enabled, App then requests `extensions` to find out whether the host offers Notes. <Source file="packages/web/src/App.svelte" />
 
 If startup fails with a 401, App enters `locked`. The `Access` screen reuses the pending or completed `access` request to choose the sign-in form. Other startup failures offer a retry at `unavailable`. [The Hono server](/the-hono-server/) follows the sign-in request on the host. <Source file="packages/web/src/App.svelte" /> <Source file="packages/web/src/lib/Access.svelte" />
 
-App refreshes the selected sidebar row when a snapshot arrives. `Transcript` holds that snapshot and earlier pages. App keeps the selected ID, model catalog and agent settings, and open panel. Its `Drafts` map supplies the active draft. Runtime settings come from the selected row in an existing chat and from `draftSettings` in a new one. <Source file="packages/web/src/App.svelte" />
+Each snapshot refreshes the selected sidebar row. `Transcript` holds the snapshot and earlier pages. App gets the draft from `Drafts` and runtime settings from the selected row or, for a new chat, `draftSettings`. <Source file="packages/web/src/App.svelte" />
+
+In **New chat**, look for the model name in the composer and in the welcome panel that [Shade](/extending-the-ui/#shade-combines-the-extension-hooks) adds by default. Change the model and both names update together. App looks up `draftSettings.model` in the catalog. It passes the result to `RuntimePicker` as `activeModel` and to Shade as `context.modelInfo`. <Source file="packages/web/src/App.svelte" /> <Source file="packages/web/src/extensions/shade/Home.svelte" />
 
 Open **Settings → Workspace** and `DeveloperWorkspace.svelte` loads the server’s choices in the **Project workspace** panel. On a fresh install every <Term id="workspace-location">location</Term> starts off. Missing workspace settings also leave locations off on an existing installation. The owner can enable locations and choose **Default for new chats** when more than one is enabled. **This machine** runs commands as the Pipal service user, with access to chats and the saved model login. **SSH machine** and **Docker** use the destinations the operator configured, as [Three ways to touch a project](/three-ways-to-touch-a-project/) explains. The hint beside Docker reads “Shell commands run without network access.” <Source file="packages/web/src/lib/DeveloperWorkspace.svelte" /> <Source file="packages/server/src/workspace-locations.ts" />
 
@@ -155,11 +158,13 @@ $effect(() => {
 
 ## The address chooses the chat, the tab keeps the draft
 
-On a phone, Pipal asks the browser to resize the page when the keyboard opens. When the composer has at most 32rem of room, the workspace button takes its own row. The model button sits at the start of its cell so it keeps its natural width. <Source file="packages/web/index.html" /> <Source file="packages/web/src/workspace.css" />
+Pipal asks mobile browsers to resize the page when the keyboard opens. The Send button grows to 44 pixels square when the browser reports a coarse pointer, such as a finger, or a window at most 760 pixels wide. In a composer up to 32rem wide, the workspace button gets its own row and the model button keeps its natural width. <Source file="packages/web/index.html" /> <Source file="packages/web/src/workspace.css" />
 
-Copy a chat link and you get `/chats/:id`, with `:id` standing for the selected chat’s ID. **New chat** opens `/chats/new`, where you can choose runtime settings and compose before a conversation exists on the server. App builds both addresses from Vite’s `import.meta.env.BASE_URL`, so a build mounted at `/ai/` uses `/ai/chats/new`. Browser Back and Forward restore the selection and the recent or archived filter. <Source file="packages/web/src/App.svelte" />
+Saved chats open at `/chats/:id`. At `/chats/new` you can compose before a chat exists on the server. Both paths start at Vite’s `import.meta.env.BASE_URL`, giving `/ai/chats/new` for a build mounted at `/ai/`. Back and Forward restore the chat and sidebar filter. <Source file="packages/web/src/App.svelte" />
 
-Open the workspace home and App first tries the ID in the tab’s `pipal.current` session storage key, then the first unarchived row it received from the server. An explicit chat link takes precedence over that remembered choice. If App can’t find the chat from a link in its rows, you land in a new chat with “Conversation not found.” Opening the new-chat screen clears `pipal.current`. <Source file="packages/web/src/App.svelte" />
+Select a reply’s timestamp in the main chat and choose **Copy message link**. The address ends with a message ID, for example `/chats/42#message-11.0`. Open it in a browser with access to the same Pipal instance. App loads earlier pages as needed, focuses the reply and briefly outlines it. <Source file="packages/web/src/lib/MessageActions.svelte" /> <Source file="packages/web/src/App.svelte" />
+
+At the workspace home, App tries the tab’s saved chat ID in `pipal.current:v2`, then the first unarchived row. **New chat** clears that key. Direct links take precedence. An unknown chat ID opens a new chat with “Conversation not found.” <Source file="packages/web/src/App.svelte" />
 
 <Callout type="key" title="The draft belongs to the tab">
 
@@ -167,7 +172,7 @@ The URL tells App which chat to open. The host supplies its conversation history
 
 </Callout>
 
-The tab saves drafts in *session storage* under `pipal.draft:<base>:<id>`, where `<base>` is Vite’s `BASE_URL` and the ID is empty for a new chat. A new draft can remember its location and approval mode, including an explicit **Ask before edits and commands** when the workspace default is YOLO. Retry records and acknowledged upload IDs survive a reload. Other attachments come back by name and need to be reattached. <Source file="packages/web/src/lib/drafts.ts" /> <Source file="packages/web/src/App.svelte" />
+The tab keeps drafts in *session storage* under `pipal.draft:v2:<base>:<id>`. Here `<base>` is Vite’s base path. The ID is empty for a new chat. A new draft can remember its location and approval mode, including **Ask before edits and commands** when the workspace default is YOLO. Retry records and acknowledged upload IDs survive reloads. Other attachments come back by name and need to be reattached. <Source file="packages/web/src/lib/drafts.ts" /> <Source file="packages/web/src/App.svelte" />
 
 <Aside>
 
@@ -181,9 +186,11 @@ App reads defaults and locations from `/api/v1/agent`. `RuntimePicker` offers lo
 
 With a fine pointer and hover support, **Chat options** appears on row hover, focus within, or while its menu is open. Selection alone leaves it hidden. The button overlays the title’s trailing edge. Touch layouts keep it visible; reduced-motion settings disable the fade. <Source file="packages/web/src/lib/SidebarChatActions.svelte" />
 
-Browser preferences use *local storage* across visits. `workspace-choice.ts` stores a project per location at `pipal.project:<base>:<location>` and can recover an SSH project from the older key without the location suffix. Appearance, sidebar width, and code wrapping use `pipal.appearance`, `pipal.sidebarWidth`, and `pipal.codeWrap`; these omit the base path. <Source file="packages/web/src/lib/workspace-choice.ts" /> <Source file="packages/web/src/appearance-init.js" /> <Source file="packages/web/src/lib/SidebarResizer.svelte" /> <Source file="packages/web/src/lib/Markdown.svelte" />
+In *local storage*, `workspace-choice.ts` keeps `pipal.project:<base>:<location>` and can recover SSH projects from the older key without the location suffix. Sidebar width and code wrapping use `pipal.sidebarWidth` and `pipal.codeWrap`. <Source file="packages/web/src/lib/workspace-choice.ts" /> <Source file="packages/web/src/lib/SidebarResizer.svelte" /> <Source file="packages/web/src/lib/Markdown.svelte" />
 
-Each disabled browser extension has a `pipal.disabledExtension:<base>:<id>` key. Disabling writes `1`, while enabling removes the key. The switch in **Settings → Extensions** takes effect on reload, as [Extending the UI](/extending-the-ui/) explains. <Source file="packages/web/src/lib/extension-preferences.ts" /> <Source file="packages/web/src/lib/Settings.svelte" />
+Before Svelte starts, `appearance-init.js` reads mode, colors and corners from `pipal.appearance`. Shade stores font and welcome panel preferences in `pipal.shade.appearance`. <Source file="packages/web/src/appearance-init.js" /> <Source file="packages/web/src/extensions/shade/appearance/preferences.ts" />
+
+Disabling an extension in **Settings → Extensions** writes `1` to `pipal.disabledExtension:<base>:<id>`. Enabling removes the key. Reload to apply either change. <Source file="packages/web/src/lib/extension-preferences.ts" /> <Source file="packages/web/src/lib/Settings.svelte" />
 
 </DeepDive>
 
@@ -207,7 +214,7 @@ On reload, App reports unconfirmed delivery and leaves retry to you. The browser
   <Walkthrough id="snapshot-to-screen" title="From snapshot to screen" {...paint} />
 </Figure>
 
-Open a saved chat and the first thing you read is the newest part of its history. `watch-conversation.ts` gives App a *snapshot*, the server’s view of that chat at a moment in time. The recent saved messages in it form a *transcript window*. [Live streams](/live-streams/) shows how the watcher keeps that snapshot current over the wire. <Source file="packages/web/src/lib/watch-conversation.ts" />
+Even for an old message link, `watch-conversation.ts` starts with a *snapshot*, the server’s current view. Its recent saved messages form a *transcript window*. [Live streams](/live-streams/) explains how the watcher updates it. <Source file="packages/web/src/lib/watch-conversation.ts" />
 
 Use **Workspace** in the composer to [switch locations](/three-ways-to-touch-a-project/#switch-locations-in-the-same-chat). The URL and draft stay put. `ChatEntry` shows the change as a divider in the transcript. Disabling the selected location in Settings instead leaves the chat there and sends `workspaceUnavailable` over the stream. <Source file="packages/web/src/App.svelte" /> <Source file="packages/web/src/lib/ChatEntry.svelte" />
 
@@ -245,9 +252,11 @@ The page’s *Content Security Policy* tells the browser what the workspace can 
 
 <DeepDive title="How paging, live calls, and Markdown updates keep their place">
 
+For `#message-11.0`, `viewMessage()` pauses automatic scrolling and waits for the first snapshot. If the reply is missing, the history cursor tells App whether entry 11 could still be on an earlier page. App checks the cursor and a 30-second deadline before each request. A newer link in the same chat takes over when the pending page arrives. <Source file="packages/web/src/App.svelte" /> <Source file="tests/browser/chat.spec.ts" />
+
 `Transcript.apply()` keeps the incoming snapshot and the displayed recent messages separately. A live edit that preserves the snapshot’s `messages` array skips the work of matching old and new entries by ID. <Source file="packages/web/src/lib/transcript.svelte.ts" />
 
-A history request starts retaining displaced messages before the network reply comes back. If the live window advances during the request, `Transcript.apply()` can keep the entries that fell off its start. `prepend()` checks that the requested cursor, the position marking where to fetch older history, is still current and filters out message IDs already present. If a fresh snapshot shares no IDs with a previously nonempty window, Transcript drops the older pages and starts again at the fresh cursor. That avoids displaying a gap as if it were consecutive history. <Source file="packages/web/src/lib/transcript.svelte.ts" /> <Source file="tests/browser/chat.spec.ts" />
+While a history request is in flight, `Transcript.apply()` keeps messages displaced by the advancing live window. `prepend()` checks that the history cursor still marks the same page and filters duplicate message IDs. If a fresh snapshot shares no IDs with a previously nonempty window, Transcript drops older pages and starts at the fresh cursor to avoid showing a gap as continuous history. <Source file="packages/web/src/lib/transcript.svelte.ts" /> <Source file="tests/browser/chat.spec.ts" />
 
 `Transcript` clears its call lookup at every non-tool message, so a reused provider call ID cannot borrow a result from a previous round. It matches the first result with the same call ID and name, and that result takes precedence over a matching live slot. An unmatched result stays in the thread. An artifact card occupies its own row. A delegate result with child details also occupies its own row and updates its matching call’s status and output. Any separate saved row breaks a group. Assistant prose, hosted search activity, or source links give an assistant message a row of its own. <Source file="packages/web/src/lib/transcript.svelte.ts" />
 
@@ -277,7 +286,7 @@ In a new chat, enter `/settings` and choose it from the slash menu. Close Settin
 
 Vite’s Svelte plugin compiles the workspace into static files under `packages/web/build/`. The `pipal-workspace-assets` plugin requires an absolute path such as `/ai/` and writes it to `pipal-base-path.txt`. Server startup reads and validates that file before setting the route prefix. Hono serves the built `index.html` at `/chats/:id` under that prefix, so App can read a saved link when you open it directly. <Source file="packages/web/vite.config.ts" /> <Source file="packages/server/src/main.ts" />
 
-`pipal-precompress` writes Brotli and gzip copies for JavaScript, CSS and HTML of at least 1 KiB from the current bundle and its copied public files. A watch build can keep older hashed assets for open tabs without compressing them again. The other Pipal plugins prepare palettes and watch extension activation records, as [Extending the UI](/extending-the-ui/) shows. <Source file="packages/web/vite.config.ts" /> <Source file="packages/server/src/app.ts" />
+`pipal-precompress` writes Brotli and gzip copies of JavaScript, CSS and HTML files of at least 1 KiB in the bundle and copied public files. Brotli quality drops from 11 to 4 for faster watch builds. These can keep older hashed assets without recompressing them. <Source file="packages/web/vite.config.ts" /> <Source file="packages/server/src/app.ts" />
 
 <Callout type="gotcha" title="Wait for the build, then reload">
 
@@ -291,7 +300,7 @@ Those icons are exported from `branding/`. Edit `branding/svg/logo.svg` or the f
 
 The worker tries the network when you navigate to the installed app’s launch URL. If that fetch fails, it serves “Can’t reach Pipal” with a retry link. This fallback applies to a GET navigation to the exact launch URL. Opening chats still needs the host connection. <Source file="packages/web/public/sw.js" />
 
-You’ve seen where App puts the message box and how it decides which actions appear. Where would you add a button that puts a prompt in that box? [Extending the UI](/extending-the-ui/) follows the bundled example and how an extension joins the build.
+Where would you add a button that fills the message box? [Extending the UI](/extending-the-ui/) follows Prompt Starters and Shade through the build.
 
 <Recap>
 
@@ -303,10 +312,10 @@ You’ve seen where App puts the message box and how it decides which actions ap
 
 <Quiz id="workspace-quiz" questions={[
   {
-    q: 'A friend opens your chat link in a signed-in browser. Where does that browser get the messages and the draft?',
+    q: 'You open a message link in a second signed-in browser. Where does that browser get the messages and the draft?',
     options: ['The URL contains both', 'The host supplies the saved messages and the browser uses its own draft', 'The host supplies both from the chat record'],
     answer: 1,
-    why: 'The URL identifies a conversation. Its saved messages come from the host, while App restores drafts from this tab’s session storage.'
+    why: 'The URL identifies a conversation and a message within it. Saved messages come from the host, while App restores drafts from this tab’s session storage.'
   },
   {
     q: 'You request earlier history while a reply is still arriving. Why does Transcript start retaining displaced messages before the request returns?',

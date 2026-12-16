@@ -15,8 +15,8 @@ export const asset = (path: string) => import.meta.env.BASE_URL.replace(/\/$/, '
 
 export const links = {
   book: asset('/book/'),
+  shade: asset('/shade/'),
   github: 'https://github.com/PipalAI/pipal',
-  shade: 'https://github.com/PipalAI/shade',
   piDurable: 'https://github.com/earendil-works/pi/tree/main/packages/durable',
   piAi: 'https://github.com/earendil-works/pi/tree/main/packages/ai',
   pi: 'https://github.com/earendil-works/pi',

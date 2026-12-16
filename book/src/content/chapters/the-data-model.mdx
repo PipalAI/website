@@ -247,6 +247,7 @@ Pi’s numeric IDs can cross HTTP as decimal strings. The history cursor is a nu
 | Entry, message, artifact | A cursor names an entry. `<entryId>.<index>` names a transcript item. Artifact IDs are decimal entry IDs scoped by the conversation’s ownership tree. <Source file="packages/core/src/index.ts" /> <Source file="packages/core/src/view.ts" /> <Source file="packages/core/src/web-artifacts.ts" /> |
 | Request | HTTP message requests accept 1–128 ASCII letters, digits, underscores or hyphens. Chat creation has its own optional UUID key. Pipal’s internal sends use keys such as `delegate:<generation>`, `routine:<routineId>:<scheduledAt>` and `resume:<taskId>`. <Source file="packages/server/src/app.ts" /> <Source file="packages/core/src/workers.ts" /> <Source file="packages/core/src/index.ts" /> <Source file="packages/core/src/workers.ts" /> |
 | Upload | Lowercase UUID from the host’s `randomUUID()`. It names a directory in `uploads/`, which the host looks up by UUID alone. <Source file="packages/server/src/uploads.ts" /> |
+| Shade note | A UUID identifies the note. Edits include its version. If another tab saved a newer version, `updateNote()` returns HTTP 409 with that note. <Source file="packages/server/src/extensions/shade/notes.mjs" /> |
 | Tool call | Provider string. A provider can reuse an ID in a later round. The browser matches ID and tool name within a round. <Source file="packages/core/src/view.ts" /> <Source file="packages/web/src/lib/transcript.svelte.ts" /> |
 
 </DeepDive>
@@ -298,9 +299,11 @@ Select **Saved transcript**, then **Work in progress** in the figure. The first 
 
 ## Workspace settings, sign-in, and original files have their own stores
 
-The owner’s choices in **Settings → Workspace** live in `workspace-settings.json` beside `durable.sqlite`. When this file is missing, all locations start disabled and the default is null, even if a database already exists. Changing the saved default affects new chats; existing chats retain their location. <Source file="packages/server/src/workspace-locations.ts" /> <Source file="packages/core/src/index.ts" />
+**Settings → Workspace** saves `workspace-settings.json` beside `durable.sqlite`. Without that file, all locations start disabled with no default, even on an existing installation. Changing the default affects only new chats. <Source file="packages/server/src/workspace-locations.ts" /> <Source file="packages/core/src/index.ts" />
 
-If you need the original of an upload, follow its UUID to `uploads/<id>/original` beside `metadata.json`. The durable entry holds the prepared model input and the reference the browser can use. <Source file="packages/server/src/uploads.ts" /> <Source file="packages/core/src/index.ts" />
+Uploads live at `uploads/<id>/original` beside `metadata.json`. The durable entry holds the prepared model input and the browser’s reference. <Source file="packages/server/src/uploads.ts" /> <Source file="packages/core/src/index.ts" />
+
+[Shade](/extending-the-ui/#shade-combines-the-extension-hooks) opens `extensions/shade/notes.sqlite` under the data directory on first use. Deleting a note sets `deleted_at`. The API can restore it for 30 days. Each time `openNotes()` opens the database, it removes rows deleted more than 30 days ago. <Source file="packages/server/src/extensions/shade/notes.mjs" />
 
 Passkey mode keeps credential public keys, counters, and hostname in `passkeys/auth.sqlite`. ChatGPT model sign-in keeps the device ID and any saved credentials and model list in `chatgpt-auth.json`. [Where everything lives and runs](/where-everything-lives/) maps the rest of the data directory. <Source file="packages/server/src/passkey-store.ts" /> <Source file="packages/core/src/credentials.ts" />
 

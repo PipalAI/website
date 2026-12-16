@@ -4,15 +4,17 @@
 
 The opening tree animates with CSS and stays still when reduced motion is enabled. The routine planner runs entirely in your browser. Copy a prompt into a connected Pipal chat to create a real routine.
 
+The [Shade page](https://www.pipalai.org/shade/) lets you try the palettes and appearance settings on a sample chat. Changes stay in the preview.
+
 ## Local development
 
 Use Node.js 22.23.4 or later and pnpm 12. Run these commands from the repository root.
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm dev          # Serve the homepage and /book/ at localhost:4321
-pnpm check        # Check the homepage and the book
-pnpm build        # Build the homepage, book, and search index into dist/
+pnpm dev          # Serve the site and /book/ at localhost:4321
+pnpm check        # Check the site and the book
+pnpm build        # Build the site, book, and search index into dist/
 ```
 
 Run `pnpm preview` after the build to try book search. Stop the preview with `pnpm astro preview stop` if it started in the background. See [the book README](book/README.md) for manuscript checks, browser tests, and screenshots.
@@ -42,10 +44,10 @@ wrangler deploy --config book/wrangler.jsonc
 
 ```text
 src/
-  pages/        Home page and 404
+  pages/        Homepage, Shade, and 404
   layouts/      Document head, fonts, and theme selection
   components/   Page sections, icons, and the illustrated tree
-  data/         Site name, tagline, and link helpers
+  data/         Site name, tagline, link helpers, and Shade palettes
   lib/          Logo paths and root growth
   styles/       Design tokens and shared styles
 ```
@@ -53,6 +55,8 @@ src/
 At build time, `src/lib/roots.ts` grows the hero illustration from the logo’s three roots. It scatters points through a shallow patch of soil. Each point draws its nearest root toward it until the root arrives. A branch thickens with the number of tips it feeds. A fixed seed gives every build the same SVG.
 
 The manuscript, reading interface, and book tools live in [book/](book/).
+
+Use the book’s pinned Pipal source when refreshing the screenshots. `public/new-chat.png` comes from Pipal’s README. The files in `public/shade-assets/` and the Fira Code font in `src/assets/` come from `packages/web/src/extensions/shade/`. Check the names in `src/data/shade.ts` and colors in `src/styles/tokens.css` against Shade’s `themes/` directory.
 
 ## Contributing
 

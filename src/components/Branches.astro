@@ -25,6 +25,16 @@ const branches = [
     body: 'Ask for a weekday digest or an alert when a service on the Pipal host stops or starts again. Pipal uses your browser’s time zone unless you name another. Connect a Telegram bot to post results to a channel.'
   },
   {
+    title: 'Markdown notes',
+    action: 'See how Shade saves notes', href: links.shade + '#notes',
+    body: 'Select part of a reply and choose Save note. Shade keeps a link back to the message. Open Notes in any chat to find it or insert it into a new draft.'
+  },
+  {
+    title: 'Message links',
+    action: 'Follow a message link', href: chapter('the-svelte-workspace') + '#the-address-chooses-the-chat-the-tab-keeps-the-draft',
+    body: 'Select a timestamp and choose Copy message link. Pipal opens the chat at that message, loading earlier replies as needed. You need access to the same Pipal instance.'
+  },
+  {
     title: 'Web artifacts',
     action: 'Preview an artifact', href: chapter('files-and-artifacts'),
     body: 'Ask for a demo, a calculator, or a widget. Preview it in a sandboxed frame or download the HTML.'
@@ -32,12 +42,7 @@ const branches = [
   {
     title: 'Extensions',
     action: 'Extend the workspace', href: chapter('extending-the-ui'),
-    body: 'Connect an MCP server or add your own tools. For large catalogs, the model can search for tools and load their definitions as needed. Install a theme, add Svelte 5 components, or build your own client on the HTTP and streaming APIs.',
-    example: {
-      name: 'Shade',
-      description: 'An optional Pipal extension with a terminal-style welcome screen, light and dark palettes, and a Markdown notebook.',
-      href: links.shade
-    }
+    body: 'Connect an MCP server or add your own tools. For large catalogs, the model can search for tools and load their definitions as needed. Add a command or a Svelte component to the workspace, or build your own client on the HTTP and streaming APIs.'
   }
 ];
 ---
@@ -52,7 +57,7 @@ const branches = [
   </header>
 
   <ul class="branches" role="list">
-    {branches.map(({ title, body, example, action, href }) => (
+    {branches.map(({ title, body, action, href }) => (
       <li>
         <svg class="stem" viewBox="-8 0 16 100" preserveAspectRatio="none" aria-hidden="true">
           <path vector-effect="non-scaling-stroke" d="M0 0C0 19 .2 32 0 48S-3.8 66-3.8 76C-3.8 87 0 94 0 100" />
@@ -67,12 +72,6 @@ const branches = [
         <h3>{title}</h3>
         <p>{body}</p>
         <a class="more" href={href}>{action} <Icon name="arrow" size={16} /></a>
-        {example && (
-          <p class="example">
-            <strong>Try {example.name}.</strong> {example.description}
-            {' '}<a href={example.href}>Explore {example.name} →</a>
-          </p>
-        )}
       </li>
     ))}
   </ul>
@@ -162,11 +161,6 @@ const branches = [
     line-height: 1.6;
   }
   .branches .more { margin-top: var(--space-3); }
-  .branches .example {
-    margin-top: var(--space-3);
-    font-size: var(--text-small);
-  }
-  .example strong { color: var(--ink); font-weight: 600; }
   .also {
     margin: 0;
     padding-top: var(--space-4);

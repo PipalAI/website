@@ -86,7 +86,7 @@ A *model provider* is the service that accepts model requests. With Local echo, 
 
 Pipal is built for one operator. Signing in from a second browser gives you another view of the same workspace. The server listens only on loopback, an address on the host itself, and serves HTTP. To reach it from another device over HTTPS, put a proxy in front of it and set `server.origin` to the public HTTPS origin. <Source file="packages/server/src/config.ts" /> <Source file="packages/server/src/app.ts" />
 
-Open the workspace again in another tab and select the same chat from the sidebar. The token unlocks Pipal itself. Local echo works without a separate model account. <Source file="packages/server/src/app.ts" /> <Source file="packages/core/src/models.ts" />
+Try keeping a line from the reply. Select the text and choose **Save note**. Open **Notes** in another chat and follow the link in the note back to the original message. [Shade](/extending-the-ui/#shade-combines-the-extension-hooks) supplies the Markdown notebook and the panel that shows your model in a new chat. Pipal enables both by default. <Source file="tests/browser/shade.spec.ts" /> <Source file="packages/web/src/extensions/shade/Home.svelte" />
 
 You can also ask a question from your phone in a private message to a [Telegram bot](/telegram/) you configure. Pipal keeps those questions and answers in a chat called **Telegram** in the web sidebar. If a question needs a workspace approval, open that chat to decide. <Source file="packages/core/src/direct-messages.ts" /> <Source file="docs/server.md" />
 

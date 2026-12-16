@@ -11,8 +11,8 @@ export const pipal = {
   name: 'Pipal',
   version: '0.1.0',
   repo: 'https://github.com/PipalAI/pipal',
-  commit: '64a62433017253edde186fac99b8c5fa8cca7aa5',
-  commitDate: '2026-12-14',
+  commit: 'ee0d64e7baf2850042c0b4f69f13f4180e4cb593',
+  commitDate: '2026-12-16',
   /** Pi packages pinned by Pipal's pnpm catalog. */
   pi: { version: '1.10.0', repo: 'https://github.com/earendil-works/pi', commit: '23b38e60d3506a7fefc2b31db65e680f4d7a8350' }
 } as const;
@@ -101,7 +101,7 @@ export const chapters: Chapter[] = [
   {
     slug: 'meet-pipal', part: 'seed', title: 'Meet Pipal', level: 'beginner',
     summary: 'What Pipal is, what it is not, and the one promise it makes: your conversation outlives the tab and the process.',
-    sources: ['README.md', 'package.json', 'packages/server/src/main.ts', 'packages/web/src/App.svelte', 'packages/core/src/index.ts', 'packages/server/src/workspace-locations.ts', 'packages/web/src/lib/WorkspacePicker.svelte']
+    sources: ['README.md', 'package.json', 'packages/server/src/main.ts', 'packages/web/src/App.svelte', 'packages/core/src/index.ts', 'packages/server/src/workspace-locations.ts', 'packages/web/src/lib/WorkspacePicker.svelte', 'packages/web/src/extensions/shade/Home.svelte', 'tests/browser/shade.spec.ts']
   },
   {
     slug: 'the-cast', part: 'seed', title: 'The cast', level: 'beginner',
@@ -160,19 +160,19 @@ export const chapters: Chapter[] = [
   {
     slug: 'the-data-model', part: 'trunk', title: 'The data model', level: 'advanced',
     summary: 'What is inside durable.sqlite, which records are Pi’s and which are Pipal’s, and the IDs that tie them together.',
-    sources: ['packages/core/src/view.ts', 'packages/core/src/contracts.ts', 'packages/core/src/index.ts', 'packages/core/src/turn-budget.ts', 'packages/core/src/routines.ts', 'packages/core/src/web-artifacts.ts', 'packages/core/src/workers.ts', 'packages/core/src/workspace-approval.ts', 'packages/server/src/workspace-locations.ts', 'packages/server/src/development-workspace.ts', 'docs/architecture.md', 'TODO.md', 'packages/core/src/direct-messages.ts', 'packages/core/src/routine-notifications.ts', 'packages/core/src/message-delivery.ts']
+    sources: ['packages/core/src/view.ts', 'packages/core/src/contracts.ts', 'packages/core/src/index.ts', 'packages/core/src/turn-budget.ts', 'packages/core/src/routines.ts', 'packages/core/src/web-artifacts.ts', 'packages/core/src/workers.ts', 'packages/core/src/workspace-approval.ts', 'packages/server/src/workspace-locations.ts', 'packages/server/src/development-workspace.ts', 'docs/architecture.md', 'TODO.md', 'packages/core/src/direct-messages.ts', 'packages/core/src/routine-notifications.ts', 'packages/core/src/message-delivery.ts', 'packages/server/src/extensions/shade/notes.mjs']
   },
 
   // ---- IV · Leaves ----------------------------------------------------
   {
     slug: 'the-svelte-workspace', part: 'leaves', title: 'The Svelte workspace', level: 'intermediate',
-    summary: 'How Svelte renders the main chat and specialist transcripts with shared components, groups adjacent tool calls, and merges older pages.',
-    sources: ['packages/web/src/main.ts', 'packages/web/src/App.svelte', 'packages/web/src/lib/Settings.svelte', 'packages/web/src/lib/DeveloperWorkspace.svelte', 'packages/web/src/lib/workspace-choice.ts', 'packages/web/src/lib/RuntimePicker.svelte', 'packages/web/src/lib/SidebarChatActions.svelte', 'packages/web/src/lib/CommandSwitcher.svelte', 'packages/web/src/lib/transcript.svelte.ts', 'packages/web/src/lib/TranscriptView.svelte', 'packages/web/src/lib/ToolGroup.svelte', 'packages/web/src/lib/ToolActivity.svelte', 'packages/web/src/lib/watch-conversation.ts', 'packages/web/src/lib/api.ts', 'packages/web/src/lib/drafts.ts', 'packages/web/src/lib/Markdown.svelte', 'packages/web/vite.config.ts', 'packages/web/index.html', 'packages/web/public/', 'branding/README.md', 'packages/server/src/conversation-events.ts', 'packages/web/src/lib/attachments.ts', 'tests/browser/chat.spec.ts', 'packages/web/src/lib/Access.svelte', 'packages/web/src/lib/WorkspacePicker.svelte', 'packages/web/src/workspace.css', 'tests/browser/workspace.spec.ts', 'packages/web/src/lib/ChatEntry.svelte']
+    summary: 'How Svelte keeps your draft, groups tool calls and finds the right message when you follow a link.',
+    sources: ['packages/web/src/main.ts', 'packages/web/src/App.svelte', 'packages/web/src/lib/Settings.svelte', 'packages/web/src/lib/DeveloperWorkspace.svelte', 'packages/web/src/lib/workspace-choice.ts', 'packages/web/src/lib/RuntimePicker.svelte', 'packages/web/src/lib/SidebarChatActions.svelte', 'packages/web/src/lib/CommandSwitcher.svelte', 'packages/web/src/lib/transcript.svelte.ts', 'packages/web/src/lib/TranscriptView.svelte', 'packages/web/src/lib/ToolGroup.svelte', 'packages/web/src/lib/ToolActivity.svelte', 'packages/web/src/lib/watch-conversation.ts', 'packages/web/src/lib/api.ts', 'packages/web/src/lib/drafts.ts', 'packages/web/src/lib/Markdown.svelte', 'packages/web/vite.config.ts', 'packages/web/index.html', 'packages/web/public/', 'branding/README.md', 'packages/server/src/conversation-events.ts', 'packages/web/src/lib/attachments.ts', 'tests/browser/chat.spec.ts', 'packages/web/src/lib/Access.svelte', 'packages/web/src/lib/WorkspacePicker.svelte', 'packages/web/src/workspace.css', 'tests/browser/workspace.spec.ts', 'packages/web/src/lib/ChatEntry.svelte', 'packages/web/src/lib/MessageActions.svelte', 'packages/web/src/extensions/shade/Home.svelte']
   },
   {
     slug: 'extending-the-ui', part: 'leaves', title: 'Extending the UI', level: 'intermediate',
-    summary: 'Slots, commands and themes, with Shade as a worked example of workspace customization.',
-    sources: ['packages/web/src/lib/load-ui-extensions.ts', 'packages/web/src/lib/ui-extensions.ts', 'packages/web/src/lib/extension-preferences.ts', 'packages/web/src/lib/Settings.svelte', 'packages/web/src/lib/ExtensionSlot.svelte', 'packages/web/src/extensions/prompt-starters/', 'packages/web/src/lib/appearance.ts', 'packages/web/src/appearance-init.js', 'packages/web/src/themes/', 'scripts/ui-extension.mjs', 'packages/web/vite.config.ts', 'docs/customization.md', 'packages/server/src/extensions.ts', 'packages/server/src/config.ts', 'packages/server/src/request-guards.ts', 'packages/server/src/conversation-events.ts', 'README.md', 'packages/core/src/index.ts']
+    summary: 'How Prompt Starters edits a draft and Shade adds themes and a shared Markdown notebook.',
+    sources: ['packages/web/src/lib/load-ui-extensions.ts', 'packages/web/src/lib/ui-extensions.ts', 'packages/web/src/lib/extension-preferences.ts', 'packages/web/src/lib/Settings.svelte', 'packages/web/src/lib/ExtensionSlot.svelte', 'packages/web/src/extensions/prompt-starters/', 'packages/web/src/lib/appearance.ts', 'packages/web/src/appearance-init.js', 'packages/web/src/extensions/shade/', 'packages/web/src/lib/bundled-ui-extensions.ts', 'packages/server/src/extensions/shade/notes.mjs', 'scripts/ui-extension.mjs', 'packages/web/vite.config.ts', 'docs/customization.md', 'packages/server/src/extensions.ts', 'packages/server/src/config.ts', 'packages/server/src/request-guards.ts', 'packages/server/src/conversation-events.ts', 'README.md', 'packages/core/src/index.ts']
   },
 
   // ---- V · Branches ---------------------------------------------------
@@ -184,7 +184,7 @@ export const chapters: Chapter[] = [
   {
     slug: 'tools-and-extensions', part: 'branches', title: 'Tools and extensions', level: 'intermediate',
     summary: 'How tools reach the model, who may call them, how to write your own, and how hosted search and public-web tools work.',
-    sources: ['packages/server/test/extension-config.test.ts', 'packages/server/src/extensions.ts', 'packages/server/src/mcp.ts', 'packages/server/src/extension-names.ts', 'packages/server/src/config.ts', 'packages/server/src/main.ts', 'packages/server/src/public-web.ts', 'packages/server/src/workspace-locations.ts', 'packages/server/src/project-tool-definitions.ts', 'packages/server/src/project-coding.ts', 'packages/server/src/project-shell.ts', 'packages/server/src/system-diagnostics.ts', 'packages/server/src/diagnostics-command.ts', 'packages/server/src/clock.ts', 'examples/tools/clock.mjs', 'agents/chat.md', 'packages/core/src/index.ts', 'packages/core/src/turn-budget.ts', 'packages/core/src/request-time.ts', 'packages/core/src/workspace.ts', 'packages/core/src/hosted-search.ts', 'packages/core/src/hosted-search-adapter.ts', 'packages/core/src/hosted-search-capabilities.ts', 'packages/core/src/responses-search.ts', 'packages/core/src/deepseek-search.ts', 'packages/core/src/search-metadata.ts', 'docs/server.md', 'docs/customization.md']
+    sources: ['packages/server/test/extension-config.test.ts', 'packages/server/src/extensions.ts', 'packages/server/src/mcp.ts', 'packages/server/src/extension-names.ts', 'packages/server/src/config.ts', 'packages/server/src/main.ts', 'packages/server/src/public-web.ts', 'packages/server/src/workspace-locations.ts', 'packages/server/src/project-tool-definitions.ts', 'packages/server/src/project-coding.ts', 'packages/server/src/project-shell.ts', 'packages/server/src/system-diagnostics.ts', 'packages/server/src/diagnostics-command.ts', 'packages/server/src/clock.ts', 'examples/tools/clock.mjs', 'agents/chat.md', 'packages/core/src/index.ts', 'packages/core/src/turn-budget.ts', 'packages/core/src/request-time.ts', 'packages/core/src/workspace.ts', 'packages/core/src/hosted-search.ts', 'packages/core/src/hosted-search-adapter.ts', 'packages/core/src/hosted-search-capabilities.ts', 'packages/core/src/responses-search.ts', 'packages/core/src/deepseek-search.ts', 'packages/core/src/search-metadata.ts', 'docs/server.md', 'docs/customization.md', 'packages/server/src/extensions/shade/notes.mjs']
   },
   {
     slug: 'mcp-tools', part: 'branches', title: 'Connecting tools with MCP', level: 'intermediate',
@@ -268,14 +268,14 @@ export const chapters: Chapter[] = [
   {
     slug: 'changing-pipal', part: 'tending', title: 'Changing Pipal', level: 'intermediate',
     summary: 'The checks to run, and a map of where to change what.',
-    sources: ['package.json', 'vitest.config.ts', 'playwright.config.ts', 'tests/browser/patch-delivery.spec.ts', 'tests/mcp.test.ts', 'tests/recovery.test.ts', 'tests/', 'packages/core/test/', 'packages/server/test/', 'packages/server/src/workspace-locations.ts', 'packages/server/src/development-workspace.ts', 'packages/server/src/development-runner.mjs', 'packages/server/src/project-shell.ts', 'packages/server/src/public-web.ts', 'packages/web/src/lib/Settings.svelte', 'AGENTS.md', 'docs/architecture.md', 'packages/server/src/routine-routes.ts', 'packages/server/src/conversation-events.ts', 'packages/server/test/telegram.test.ts', 'packages/server/src/local-background-jobs.ts', 'packages/server/src/local-background-worker.mjs', 'packages/server/src/system-diagnostics.ts', 'packages/server/test/extension-config.test.ts', 'packages/web/src/lib/WorkspacePicker.svelte', 'packages/web/src/App.svelte', 'packages/core/src/index.ts', 'packages/core/test/runtime.test.ts', 'tests/browser/workspace.spec.ts']
+    sources: ['package.json', 'vitest.config.ts', 'playwright.config.ts', 'tests/browser/patch-delivery.spec.ts', 'tests/mcp.test.ts', 'tests/recovery.test.ts', 'tests/', 'packages/core/test/', 'packages/server/test/', 'packages/server/src/workspace-locations.ts', 'packages/server/src/development-workspace.ts', 'packages/server/src/development-runner.mjs', 'packages/server/src/project-shell.ts', 'packages/server/src/public-web.ts', 'packages/web/src/lib/Settings.svelte', 'AGENTS.md', 'docs/architecture.md', 'packages/server/src/routine-routes.ts', 'packages/server/src/conversation-events.ts', 'packages/server/test/telegram.test.ts', 'packages/server/src/local-background-jobs.ts', 'packages/server/src/local-background-worker.mjs', 'packages/server/src/system-diagnostics.ts', 'packages/server/test/extension-config.test.ts', 'packages/web/src/lib/WorkspacePicker.svelte', 'packages/web/src/App.svelte', 'packages/core/src/index.ts', 'packages/core/test/runtime.test.ts', 'tests/browser/workspace.spec.ts', 'tests/browser/shade.spec.ts', 'packages/server/test/shade.test.ts']
   },
 
   // ---- Appendix -------------------------------------------------------
   {
     slug: 'http-api', part: 'appendix', title: 'The HTTP API at a glance', level: 'intermediate',
     summary: 'Every route under /api/v1, what it takes and what it returns.',
-    sources: ['packages/server/src/app.ts', 'packages/server/src/passkeys.ts', 'packages/server/src/request.ts', 'packages/core/src/contracts.ts', 'packages/core/src/index.ts', 'packages/core/src/turn-budget.ts', 'packages/core/src/web-artifacts.ts', 'packages/core/src/view.ts', 'packages/server/src/workspace-locations.ts', 'docs/server.md', 'packages/server/src/request-guards.ts', 'packages/server/src/routine-routes.ts', 'packages/server/src/conversation-events.ts', 'packages/core/src/routines.ts', 'packages/core/src/routine-schedule.ts', 'packages/web/src/App.svelte', 'packages/server/test/workspace-locations.test.ts']
+    sources: ['packages/server/src/app.ts', 'packages/server/src/passkeys.ts', 'packages/server/src/request.ts', 'packages/core/src/contracts.ts', 'packages/core/src/index.ts', 'packages/core/src/turn-budget.ts', 'packages/core/src/web-artifacts.ts', 'packages/core/src/view.ts', 'packages/server/src/workspace-locations.ts', 'docs/server.md', 'packages/server/src/request-guards.ts', 'packages/server/src/routine-routes.ts', 'packages/server/src/conversation-events.ts', 'packages/core/src/routines.ts', 'packages/core/src/routine-schedule.ts', 'packages/web/src/App.svelte', 'packages/server/test/workspace-locations.test.ts', 'packages/server/src/extensions/shade/notes.mjs']
   },
   {
     slug: 'design-decisions', part: 'appendix', title: 'Decisions and trade-offs', level: 'advanced',

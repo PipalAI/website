@@ -152,3 +152,285 @@
   --earth-accent: #a6ccab;
   --earth-pi: #cda4e0;
 }
+
+/* Shade previews only. The palette values come from Pipal’s
+   packages/web/src/extensions/shade/themes/ at ee0d64e. See public/shade-assets/LICENSE.txt. */
+.shade {
+  --font-fira: 'Fira Code', var(--font-mono);
+  --font-system: system-ui, sans-serif;
+  --shade-size-default: 1rem;
+  --shade-size-comfortable: .875rem;
+  --shade-size-compact: .8125rem;
+}
+
+[data-palette="shade-everforest"] {
+  --shade-bg: #2d353b;
+  --shade-fg: #d3c6aa;
+  --shade-accent: #7fbbb3;
+  --shade-on: #2d353b;
+  --shade-sidebar: #21272c;
+  --shade-gold: #dbbc7f;
+  --shade-red: #e67e80;
+  --shade-orange: #e09d7f;
+  --shade-yellow: #dbbc7f;
+  --shade-green: #a7c080;
+  --shade-cyan: #83c092;
+  --shade-blue: #7fbbb3;
+  --shade-magenta: #d699b6;
+}
+
+[data-palette="shade-catppuccin"] {
+  --shade-bg: #1e1e2e;
+  --shade-fg: #cdd6f4;
+  --shade-accent: #89b4fa;
+  --shade-on: #1e1e2e;
+  --shade-sidebar: #161622;
+  --shade-gold: #f9e2af;
+  --shade-red: #f38ba8;
+  --shade-orange: #f6b6ab;
+  --shade-yellow: #f9e2af;
+  --shade-green: #a6e3a1;
+  --shade-cyan: #94e2d5;
+  --shade-blue: #89b4fa;
+  --shade-magenta: #f5c2e7;
+}
+
+[data-palette="shade-ethereal"] {
+  --shade-bg: #060b1e;
+  --shade-fg: #ffcead;
+  --shade-accent: #7d82d9;
+  --shade-on: #060b1e;
+  --shade-sidebar: #040816;
+  --shade-gold: #e9bb4f;
+  --shade-red: #ed5b5a;
+  --shade-orange: #eb8b54;
+  --shade-yellow: #e9bb4f;
+  --shade-green: #92a593;
+  --shade-cyan: #a3bfd1;
+  --shade-blue: #7d82d9;
+  --shade-magenta: #c89dc1;
+}
+
+[data-palette="shade-gruvbox"] {
+  --shade-bg: #282828;
+  --shade-fg: #d4be98;
+  --shade-accent: #7daea3;
+  --shade-on: #282828;
+  --shade-sidebar: #1e1e1e;
+  --shade-gold: #d8a657;
+  --shade-red: #ea6962;
+  --shade-orange: #e1875c;
+  --shade-yellow: #d8a657;
+  --shade-green: #a9b665;
+  --shade-cyan: #89b482;
+  --shade-blue: #7daea3;
+  --shade-magenta: #d3869b;
+}
+
+[data-palette="shade-kanagawa"] {
+  --shade-bg: #1f1f28;
+  --shade-fg: #dcd7ba;
+  --shade-accent: #dcd7ba;
+  --shade-on: #1f1f28;
+  --shade-sidebar: #17171e;
+  --shade-gold: #c0a36e;
+  --shade-red: #c34043;
+  --shade-orange: #c17158;
+  --shade-yellow: #c0a36e;
+  --shade-green: #76946a;
+  --shade-cyan: #6a9589;
+  --shade-blue: #7e9cd8;
+  --shade-magenta: #957fb8;
+}
+
+[data-palette="shade-lumon"] {
+  --shade-bg: #16242d;
+  --shade-fg: #d6e2ee;
+  --shade-accent: #8bc9eb;
+  --shade-on: #16242d;
+  --shade-sidebar: #101b21;
+  --shade-gold: #6fa4c9;
+  --shade-red: #4d86b0;
+  --shade-orange: #8bc9eb;
+  --shade-yellow: #6fa4c9;
+  --shade-green: #5e95bc;
+  --shade-cyan: #b4e4f6;
+  --shade-blue: #6fb8e3;
+  --shade-magenta: #8bc9eb;
+}
+
+[data-palette="shade-matte-black"] {
+  --shade-bg: #121212;
+  --shade-fg: #bebebe;
+  --shade-accent: #e68e0d;
+  --shade-on: #121212;
+  --shade-sidebar: #0d0d0d;
+  --shade-gold: #b91c1c;
+  --shade-red: #d35f5f;
+  --shade-orange: #c63d3d;
+  --shade-yellow: #b91c1c;
+  --shade-green: #ffc107;
+  --shade-cyan: #bebebe;
+  --shade-blue: #e68e0d;
+  --shade-magenta: #d35f5f;
+}
+
+[data-palette="shade-miasma"] {
+  --shade-bg: #222222;
+  --shade-fg: #c2c2b0;
+  --shade-accent: #78824b;
+  --shade-on: #000000;
+  --shade-sidebar: #191919;
+  --shade-gold: #b36d43;
+  --shade-red: #685742;
+  --shade-orange: #8d6242;
+  --shade-yellow: #b36d43;
+  --shade-green: #5f875f;
+  --shade-cyan: #c9a554;
+  --shade-blue: #78824b;
+  --shade-magenta: #bb7744;
+}
+
+[data-palette="shade-nord"] {
+  --shade-bg: #2e3440;
+  --shade-fg: #d8dee9;
+  --shade-accent: #81a1c1;
+  --shade-on: #2e3440;
+  --shade-sidebar: #222730;
+  --shade-gold: #ebcb8b;
+  --shade-red: #bf616a;
+  --shade-orange: #d5967a;
+  --shade-yellow: #ebcb8b;
+  --shade-green: #a3be8c;
+  --shade-cyan: #88c0d0;
+  --shade-blue: #81a1c1;
+  --shade-magenta: #b48ead;
+}
+
+[data-palette="shade-solitude"] {
+  --shade-bg: #101315;
+  --shade-fg: #cacccc;
+  --shade-accent: #798186;
+  --shade-on: #101315;
+  --shade-sidebar: #0c0e10;
+  --shade-gold: #d9dbdc;
+  --shade-red: #565d60;
+  --shade-orange: #d9dbdc;
+  --shade-yellow: #d9dbdc;
+  --shade-green: #9fa5a9;
+  --shade-cyan: #707070;
+  --shade-blue: #798186;
+  --shade-magenta: #aeaeae;
+}
+
+[data-palette="shade-starship"] {
+  --shade-bg: #1c1c1e;
+  --shade-fg: #f5f5f7;
+  --shade-accent: #ff9f0a;
+  --shade-on: #1c1c1e;
+  --shade-sidebar: #161618;
+  --shade-gold: #ffc27a;
+  --shade-red: #ff5f4a;
+  --shade-orange: #ff6a3d;
+  --shade-yellow: #ffc27a;
+  --shade-green: #ff9f0a;
+  --shade-cyan: #a6dcef;
+  --shade-blue: #8fb8de;
+  --shade-magenta: #ff8fa3;
+}
+
+[data-palette="shade-tokyo-night"] {
+  --shade-bg: #1a1b26;
+  --shade-fg: #a9b1d6;
+  --shade-accent: #7aa2f7;
+  --shade-on: #1a1b26;
+  --shade-sidebar: #13141c;
+  --shade-gold: #e0af68;
+  --shade-red: #f7768e;
+  --shade-orange: #eb927b;
+  --shade-yellow: #e0af68;
+  --shade-green: #9ece6a;
+  --shade-cyan: #449dab;
+  --shade-blue: #7aa2f7;
+  --shade-magenta: #ad8ee6;
+}
+
+[data-palette="shade-vantablack"] {
+  --shade-bg: #000000;
+  --shade-fg: #ffffff;
+  --shade-accent: #8d8d8d;
+  --shade-on: #000000;
+  --shade-sidebar: #090909;
+  --shade-gold: #cecece;
+  --shade-red: #a4a4a4;
+  --shade-orange: #b9b9b9;
+  --shade-yellow: #cecece;
+  --shade-green: #b6b6b6;
+  --shade-cyan: #b0b0b0;
+  --shade-blue: #8d8d8d;
+  --shade-magenta: #9b9b9b;
+}
+
+[data-palette="shade-catppuccin-latte"] {
+  --shade-bg: #eff1f5;
+  --shade-fg: #4c4f69;
+  --shade-accent: #1e66f5;
+  --shade-on: #ffffff;
+  --shade-sidebar: #e3e4e8;
+  --shade-gold: #df8e1d;
+  --shade-red: #d20f39;
+  --shade-orange: #d84e2b;
+  --shade-yellow: #df8e1d;
+  --shade-green: #40a02b;
+  --shade-cyan: #179299;
+  --shade-blue: #1e66f5;
+  --shade-magenta: #ea76cb;
+}
+
+[data-palette="shade-flexoki-light"] {
+  --shade-bg: #fffcf0;
+  --shade-fg: #100f0f;
+  --shade-accent: #205ea6;
+  --shade-on: #fffcf0;
+  --shade-sidebar: #f2efe4;
+  --shade-gold: #d0a215;
+  --shade-red: #d14d41;
+  --shade-orange: #d0772b;
+  --shade-yellow: #d0a215;
+  --shade-green: #879a39;
+  --shade-cyan: #3aa99f;
+  --shade-blue: #205ea6;
+  --shade-magenta: #ce5d97;
+}
+
+[data-palette="shade-lupine"] {
+  --shade-bg: #fafafa;
+  --shade-fg: #212121;
+  --shade-accent: #3264eb;
+  --shade-on: #fafafa;
+  --shade-sidebar: #ececec;
+  --shade-gold: #026fde;
+  --shade-red: #c900c4;
+  --shade-orange: #026fde;
+  --shade-yellow: #026fde;
+  --shade-green: #4a2fd0;
+  --shade-cyan: #0c67de;
+  --shade-blue: #3264eb;
+  --shade-magenta: #8a4ad7;
+}
+
+[data-palette="shade-rose-pine"] {
+  --shade-bg: #faf4ed;
+  --shade-fg: #575279;
+  --shade-accent: #56949f;
+  --shade-on: #000000;
+  --shade-sidebar: #ede7e1;
+  --shade-gold: #ea9d34;
+  --shade-red: #b4637a;
+  --shade-orange: #cf8057;
+  --shade-yellow: #ea9d34;
+  --shade-green: #286983;
+  --shade-cyan: #d7827e;
+  --shade-blue: #56949f;
+  --shade-magenta: #907aa9;
+}

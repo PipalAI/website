@@ -182,7 +182,9 @@ The host project reader starts `rg` (ripgrep) for `find` and `grep`. Diagnostics
           ] }
         ] },
         { name: 'extensions/', kind: 'dir', layer: 'store', note: 'State owned by host modules', children: [
-          { name: '<name>/', kind: 'dir', layer: 'store', note: 'Directory supplied to a module factory' }
+          { name: 'shade/', kind: 'dir', open: true, layer: 'store', note: 'Shared notebook', children: [
+            { name: 'notes.sqlite', layer: 'store', note: 'Markdown notes', body: 'Shade opens this file on first use. Signed-in browsers on this Pipal instance share it.' }
+          ] }
         ] }
       ]
   }]}
@@ -227,7 +229,9 @@ try {
 // …
 ```
 
-The lock also covers workspace sign-in records. In token mode, the server loads or creates `access-token`. In passkey mode, `passkeys/auth.sqlite` holds the public credential records and the hostname they belong to. Passkey-mode startup removes old one-time code files and writes a new one when setup or recovery calls for it. The separate `chatgpt-auth.json` holds the device ID and, once connected, the model account credential and discovered models. Module factories receive their own `extensions/<name>/` directory. <Source file="packages/server/src/main.ts" /> <Source file="packages/server/src/auth.ts" /> <Source file="packages/server/src/passkey-store.ts" /> <Source file="packages/core/src/credentials.ts" /> <Source file="packages/server/src/extensions.ts" />
+The lock also covers sign-in records. In token mode, the server loads or creates `access-token`. In passkey mode, `passkeys/auth.sqlite` holds the public credential records and the hostname they belong to. Passkey-mode startup removes old one-time code files and writes a new one when setup or recovery calls for it. `chatgpt-auth.json` holds the device ID and, once connected, the model account credential and discovered models. <Source file="packages/server/src/main.ts" /> <Source file="packages/server/src/auth.ts" /> <Source file="packages/server/src/passkey-store.ts" /> <Source file="packages/core/src/credentials.ts" />
+
+Module factories receive an `extensions/<name>/` directory. [Shade](/extending-the-ui/#shade-combines-the-extension-hooks) keeps the notebook in `extensions/shade/notes.sqlite`. <Source file="packages/server/src/extensions.ts" /> <Source file="packages/server/test/shade.test.ts" />
 
 The queue that orders message acceptance and the timers that enforce deadlines live in memory. So do browser sessions, a pending ChatGPT sign-in, and records of passkey enrollments in progress. Passkey flows also use a temporary HttpOnly cookie, `pipal_passkey`. At start, core reads saved deadlines and arms timers for pending work. The chat search index is another SQLite database, opened as `:memory:`. Core builds it from saved chat entries as you search, so it needs no file of its own. <Source file="packages/server/src/auth.ts" /> <Source file="packages/server/src/provider-login.ts" /> <Source file="packages/server/src/passkeys.ts" /> <Source file="packages/core/src/index.ts" /> <Source file="packages/core/src/transcript-search.ts" />
 

@@ -1,0 +1,226 @@
+---
+import '@fontsource-variable/fraunces/opsz-italic.css';
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import ShadeTree from '../components/ShadeTree.astro';
+import ShadeGallery from '../components/ShadeGallery.astro';
+import { asset, chapter, links } from '../data/site';
+
+const sections = [
+  { id: 'palettes', label: 'Palettes' },
+  { id: 'notes', label: 'Notebook' },
+  { id: 'setup', label: 'Get started' },
+  { id: 'source', label: 'Source' }
+];
+const source = links.github + '/tree/main/packages/web/src/extensions/shade';
+const screenshot = {
+  path: '/shade-assets/welcome.png', width: 1280, height: 768,
+  alt: 'Shade’s welcome panel with the Local echo model and Everforest palette in a new Pipal chat.'
+};
+const notes = asset('/shade-assets/notes.png');
+---
+
+<Base title="Shade" image={screenshot}
+  description="Shade comes with Pipal. Try all 17 palettes, customize a sample chat and see how to save a reply in your Markdown notebook.">
+  <Header sections={sections} />
+  <main id="main" class="shade">
+    <section class="welcome" data-palette="shade-everforest" aria-labelledby="title">
+      <div class="wrap opening">
+        <div class="intro">
+          <p class="eyebrow">Built into Pipal</p>
+          <h1 id="title">Shade</h1>
+          <p class="lede">See which model will answer before you type. Pick your colors and keep a Markdown notebook beside your chats.</p>
+          <div class="actions">
+            <a href="#palettes" class="button primary">Try the palettes <Icon name="down" size={17} /></a>
+            <a href="#notes" class="more">Explore Notes <Icon name="arrow" size={17} /></a>
+          </div>
+        </div>
+
+        <figure class="home">
+          <div class="readout">
+            <div class="tree"><ShadeTree /></div>
+            <div class="status">
+              <strong>runtime</strong>
+              <dl>
+                <dt>provider</dt><dd>local</dd>
+                <dt>model</dt><dd>Local echo</dd>
+              </dl>
+              <strong>workspace
+                <span class="colors" aria-hidden="true">
+                  {['fg', 'cyan', 'magenta', 'blue', 'yellow', 'green', 'red', 'accent'].map(color =>
+                    <i style={`background:var(--shade-${color})`}></i>)}
+                </span>
+              </strong>
+              <dl>
+                <dt>theme</dt><dd>Everforest · dark</dd>
+                <dt>accent</dt><dd><i></i> Theme default</dd>
+                <dt>font</dt><dd>System</dd>
+                <dt>layout</dt><dd>Default · sharp</dd>
+                <dt>features</dt><dd>2 interface · 8 server</dd>
+              </dl>
+            </div>
+          </div>
+          <p class="prompt"><span aria-hidden="true">❯</span> What are we working on?<i></i></p>
+          <figcaption>
+            <a href={asset(screenshot.path)}>View the full workspace <Icon name="external" size={17} /></a>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <ShadeGallery />
+
+    <section class="section wrap notes" id="notes" aria-labelledby="notes-title">
+      <header class="section-head">
+        <span class="eyebrow">Markdown notebook</span>
+        <h2 id="notes-title">Keep a passage <em>and its source.</em></h2>
+        <p>Select a few lines in a reply and choose <strong>Save note</strong>. Shade keeps a link back to the message, so you can return to the conversation later.</p>
+      </header>
+      <a class="notebook-shot" href={notes}>
+        <figure>
+          <img src={notes} width="1280" height="768" loading="lazy" decoding="async"
+            alt="A Markdown checklist open in Notes beside a new Pipal chat. Two tasks are checked and one is left to try on mobile." />
+          <figcaption>Catppuccin Latte with JetBrains Mono <Icon name="external" size={17} /></figcaption>
+        </figure>
+      </a>
+      <div class="steps">
+        <h3>Start a note</h3>
+        <p>Open <strong>Notes</strong> next to Appearance, or type <code>/new-note</code>. The first nonempty line becomes the title. Shade saves as you write.</p>
+        <h3>Check off a task</h3>
+        <p>Write <code>- [ ] Try it on mobile</code>. Switch to <strong>Preview</strong> and click the checkbox when you’re done.</p>
+        <h3>Use it in another chat</h3>
+        <p>Search for the title with <kbd>⌘K</kbd> or <kbd>Ctrl+K</kbd>. To search the text, open Notes. Choose <strong>Insert into message</strong> to put the note in your draft.</p>
+      </div>
+    </section>
+
+    <section class="section wrap setup" id="setup" aria-labelledby="setup-title">
+      <header class="section-head">
+        <span class="eyebrow">Get started</span>
+        <h2 id="setup-title">Shade is <em>on by default.</em></h2>
+        <p>Open a new chat in Pipal. Above the message box, you’ll see the model and your appearance settings. Select the feature count to see what’s enabled.</p>
+        <a class="button primary" href={asset('/#start')}>Run Pipal locally <Icon name="arrow" size={17} /></a>
+      </header>
+      <div class="settings">
+        <h3>Change the welcome screen</h3>
+        <p>Open <strong>Appearance → Shade preferences</strong> and uncheck <strong>Show Shade home panel</strong> to hide the summary. You can still use the palettes and notebook.</p>
+        <h3>Choose where Shade runs</h3>
+        <p>Turn off <strong>shade</strong> in <strong>Settings → Extensions</strong> and choose <strong>Reload to apply</strong> to disable it in this browser. Signed-in browsers share one notebook on the same Pipal instance. You can also <a href={chapter('configuration') + '#extensions-and-their-backends'}>turn off Notes on the server</a>.</p>
+      </div>
+    </section>
+    <section class="section wrap source" id="source" aria-labelledby="source-title">
+      <div>
+        <span class="eyebrow">Source</span>
+        <h2 id="source-title">How Shade works</h2>
+      </div>
+      <div>
+        <p>Shade adds Svelte components to Pipal’s workspace. A server module stores notes in SQLite. It gives the model no tools to read them.</p>
+        <div class="actions">
+          <a class="more" href={chapter('extending-the-ui') + '#shade-combines-the-extension-hooks'}>Read the book <Icon name="arrow" size={17} /></a>
+          <a class="more" href={source}>Browse Shade on GitHub <Icon name="external" size={17} /></a>
+        </div>
+        <p class="credits"><a href={asset('/shade-assets/LICENSE.txt')}>Shade and Omarchy palette license</a> · <a href={asset('/shade-assets/fira-LICENSE.txt')}>Fira Code license</a></p>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .shade { --section-gap: clamp(var(--space-7), 7vw, var(--space-9)); }
+  .welcome {
+    --accent: var(--shade-accent);
+    --link: var(--shade-accent);
+    --focus: var(--shade-accent);
+    --accent-ink: var(--shade-on);
+    --ink: var(--shade-fg);
+    color: var(--shade-fg);
+    background: var(--shade-bg);
+  }
+  .opening, .source, .setup, .notes {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+    gap: var(--space-6) clamp(var(--space-7), 6vw, var(--space-9));
+  }
+  .opening { padding-block: clamp(var(--space-7), 5vw, var(--space-8)); }
+  .eyebrow { font-family: var(--font-mono); }
+  .intro .eyebrow { display: flex; align-items: center; gap: var(--space-3); }
+  .intro .eyebrow::before { content: ''; width: var(--space-6); border-top: 1px solid; }
+  h1 { font-size: calc(var(--text-hero) * 1.55); line-height: var(--leading-display); margin-block: var(--space-2) var(--space-5); }
+  .lede { font-size: var(--text-lede); line-height: 1.55; max-width: 38ch; }
+  .actions { display: flex; gap: var(--space-4) var(--space-5); align-items: center; flex-wrap: wrap; }
+  .intro .actions { margin-top: var(--space-6); }
+  .welcome .button.primary:hover { background: color-mix(in oklab, var(--accent), var(--shade-fg) 30%); }
+  figure, dl, dd { margin: 0; }
+  .home { font: 400 var(--text-small)/1.6 var(--font-mono); }
+  .readout { display: grid; align-items: center; grid-template-columns: 2fr 3fr; gap: var(--space-6); }
+  .tree { min-width: 0; }
+  .status { --tone: var(--shade-green); }
+  .status strong { display: flex; align-items: center; color: var(--tone); gap: var(--space-3); }
+  .status strong::after { content: ''; flex: 1; border-bottom: 1px solid; opacity: .25; }
+  .status strong:nth-of-type(2), .status dl:last-child { --tone: var(--shade-accent); }
+  .colors { display: flex; gap: var(--space-1); order: 1; }
+  .home i { display: inline-block; width: .65em; height: .65em; background: var(--shade-accent); border-radius: var(--radius-pill); }
+  dl { display: grid; grid-template-columns: 12ch auto; margin-top: var(--space-2); }
+  dl + strong { margin-top: var(--space-5); }
+  dt { color: color-mix(in srgb, var(--shade-fg) 82%, var(--shade-bg)); }
+  dt::before { content: '├─ ' / ''; color: var(--tone); }
+  dt:last-of-type::before { content: '└─ ' / ''; }
+  .prompt { margin: var(--space-6) 0 var(--space-3); font-weight: 600; text-align: center; font-size: var(--text-h3); }
+  .prompt span { color: var(--shade-accent); }
+  .prompt i { width: .55em; height: 1em; vertical-align: -.12em; border-radius: 0; margin-left: var(--space-1); }
+  @media (prefers-reduced-motion: no-preference) {
+    .prompt i { animation: blink 1.15s step-end 3; }
+    @keyframes blink { 50% { opacity: 0; } }
+  }
+  figcaption { font: 500 var(--text-ui)/1.5 var(--font-ui); text-align: center; }
+  .home a { display: inline-block; padding-block: var(--space-2); }
+  figcaption :global(svg) { vertical-align: text-bottom; }
+  .notes { grid-template-rows: auto 1fr; align-items: start; }
+  .notebook-shot { grid-area: 1 / 2 / 3; align-self: center; cursor: zoom-in; }
+  .notes img { width: 100%; height: auto; border-radius: var(--radius-m); border: 1px solid var(--rule-strong); box-shadow: var(--shadow-card); }
+  .notes figcaption { margin-top: var(--space-4); }
+  em { color: var(--accent); }
+  h3 { margin-bottom: var(--space-2); }
+  .steps p, .settings p, .source p { color: var(--ink-soft); }
+  .steps p { font-size: var(--text-small); }
+  .steps p:not(:last-child), .settings p:not(:last-child) { margin-bottom: var(--space-5); }
+  .steps p:last-child, .settings p:last-child { margin-bottom: 0; }
+  code, kbd { white-space: nowrap; background: var(--paper-sunk); padding: var(--space-1); border-radius: var(--radius-s); }
+  .setup, .source { align-items: start; }
+  .setup .button { margin-top: var(--space-3); }
+  .source { position: relative; padding-block: calc(var(--section-gap) + var(--space-6)) var(--section-gap); }
+  .source::before { content: ''; position: absolute; top: var(--section-gap); width: 100%; border-top: 1px solid var(--rule-strong); }
+  .source h2 { margin-top: var(--space-3); }
+  .source .credits { margin: var(--space-5) 0 0; font: var(--text-micro)/1.7 var(--font-ui); }
+  .credits a { color: inherit; }
+  @media (max-width: 68rem) {
+    .home { font-size: var(--text-ui); }
+    .readout { gap: var(--space-4); }
+    .opening { gap: var(--space-5); }
+    .notebook-shot { grid-area: 2 / 2; align-self: start; }
+    .notes .section-head { grid-column: 1 / -1; }
+  }
+  @media (max-width: 55rem) {
+    .opening, .notes, .setup, .source { grid-template-columns: minmax(0, 1fr); }
+    .opening { gap: var(--space-7); }
+    .notebook-shot { grid-area: auto; }
+    .steps, .settings, .source p, .home { max-width: var(--measure); }
+    .home { width: 100%; margin-inline: auto; }
+    .intro .actions { margin-top: var(--space-5); }
+  }
+  @media (max-width: 34rem) {
+    .opening { gap: var(--space-6); padding-block: var(--space-6); }
+    .readout { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+    .tree { width: 42%; }
+    .status { width: min(100%, 35ch); }
+    .prompt { font-size: var(--text-small); }
+    .intro .actions { gap: var(--space-3); }
+    .intro .button { padding-inline: var(--space-3); }
+  }
+  @media (max-width: 22rem) {
+    .status { font-size: var(--text-micro); }
+  }
+</style>

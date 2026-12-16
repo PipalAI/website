@@ -1,0 +1,65 @@
+---
+// Shade's two layers from packages/web/src/extensions/shade/Home.svelte.
+const treeWood = `             ⢀⡇
+             ⢠⢳
+            ⣴⣿⢸⣧⡀
+           ⣼⢧⡃⢋⡼⣧
+           ⢿⣦⡃⣋⣴⣿
+           ⠈⠛⢳⡟⠟⠁⡴
+          ⢀  ⢸⣇⣠⡞⠁
+          ⢹⡆ ⢸⡟⠉
+           ⠳⣦⣼⡇
+             ⢹⡇
+             ⢸⡇
+            ⢀⣸⣧⡀
+        ⢀⣠⣴⣾⠛⣻⡟⣿⠿⢶⣄⡀
+  ⠐⠒⣤⣠⣤⡶⡿⠉⢠⠇ ⣿⠁⣿  ⠹⡿⢦⣤⣤⣤⣀⣤⠤
+⣀⣠⡶⠟⠛⠉ ⣰⠃⡠⡼⢀⠎⣿ ⣿   ⢳⠤⣈⠛⢭⡉⠙⠛⠶
+⠉⠉ ⢀⣠⡴⡞⠁⠘⣰⠃ ⢀⡟ ⢻⢦  ⠈⣧⠈⠁ ⠉⠓⠂
+  ⢰⠋⠥⠞⠁⣠⠞⡇  ⣸⢧ ⠘⡇⠧  ⢿⠳⣄⣀⣀
+      ⢰⠃⡰⠃ ⢀⡟⠸⠄ ⡷   ⠈⠃⠈⠉⠛⠦
+           ⠸⠇   ⠃`.replaceAll(' ', '\u2800');
+const treeLeaves = `                    ⢀⣠⣤⣾
+     ⣄⣀           ⢀⣴⠟⠝⣽⡿
+     ⣿⡙⡟⣶⣄       ⢠⢏⠣⠡⣚⢵⠇
+     ⣷⣍⡊⢡⢿⣧      ⡾⠘⢐⣛⢵⠞
+     ⢹⣭⣛⡃⢸⢸⡇     ⢃⣚⣩⠴⠋
+      ⢻⣝⣛⠃⢸⡿     ⠉⠉
+       ⠙⠿⣿⡇⠇`.replaceAll(' ', '\u2800');
+
+// Each Braille cell in the new-chat screenshot is 18 × 24 units. The
+// low six bits fill the columns from the top, then bits 6 and 7 fill the last row.
+const dots = [[0, 0], [0, 6], [0, 12], [7, 0], [7, 6], [7, 12], [0, 18], [7, 18]];
+
+function dotPath(layer: string) {
+  let path = '';
+  layer.split('\n').forEach((line, row) => {
+    for (let column = 0; column < line.length; column++) {
+      const bits = line.charCodeAt(column) - 0x2800;
+      dots.forEach(([x, y], bit) => {
+        if (bits & (1 << bit)) path += `M${column * 18 + x} ${row * 24 + y + 2}h4`;
+      });
+    }
+  });
+  return path;
+}
+---
+<svg viewBox="0 0 497 448" fill="none" stroke-width="4" aria-hidden="true">
+  <defs>
+    <linearGradient id="shade-tree-wood" x2="0" y2="1">
+      <stop offset=".65" stop-color="var(--wood)" />
+      <stop offset="1" stop-color="var(--wood)" stop-opacity=".7" />
+    </linearGradient>
+  </defs>
+  <path d={dotPath(treeWood)} stroke="url(#shade-tree-wood)" />
+  <path d={dotPath(treeLeaves)} stroke="color-mix(in oklab, var(--shade-green) 70%, var(--wood))" />
+</svg>
+
+<style>
+  svg {
+    --wood: color-mix(in oklab, var(--shade-green) 45%, var(--shade-fg));
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>
