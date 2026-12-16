@@ -54,7 +54,7 @@ A build from a fresh clone can render without `.source/`. Sync the snapshot befo
 
 ## Repository artwork
 
-`public/social-preview.png` is the README banner. It uses the book's cover illustration, fonts, and design tokens. Run these commands to regenerate the PNG after changing the cover.
+`public/social-preview.png` is the README banner and the preview image for shared links to the book and its chapters. It uses the book's cover illustration, fonts, and design tokens. Run these commands to regenerate the PNG after changing the cover.
 
 ```sh
 pnpm build

@@ -7,6 +7,7 @@ import '@fontsource-variable/jetbrains-mono/wght.css';
 import '../styles/tokens.css';
 import tokens from '../styles/tokens.css?raw';
 import '../styles/book.css';
+import PageMeta from '../../../src/components/PageMeta.astro';
 import Header from '../components/book/Header.astro';
 import Search from '../components/book/Search.astro';
 import { book, pipal } from '../data/book';
@@ -15,6 +16,10 @@ import { home } from '../../site.config.mjs';
 
 interface Props { title?: string; description?: string; chapter?: boolean; noindex?: boolean }
 const { title, description = book.description, chapter, noindex } = Astro.props;
+const image = {
+  path: href('/social-preview.png'), width: 1280, height: 640,
+  alt: 'The Pipal Book. A botanical map shows the layers of Pipal’s architecture from roots to leaves.'
+};
 const [day, night] = [...tokens.matchAll(/--paper:\s*(#[a-f0-9]+);/gi)].map(match => match[1]);
 ---
 <!doctype html>
@@ -39,10 +44,12 @@ const [day, night] = [...tokens.matchAll(/--paper:\s*(#[a-f0-9]+);/gi)].map(matc
       })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title ? `${title} · ${book.title}` : book.title}</title>
-    <meta name="description" content={description} />
-    {noindex && <meta name="robots" content="noindex" />}
-    {Astro.site && <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />}
+    <PageMeta
+      siteName={book.title}
+      title={title ? `${title} · ${book.title}` : book.title}
+      type={chapter ? 'article' : 'website'}
+      {description} {image} {noindex}
+    />
     <link rel="icon" type="image/svg+xml" href={href('/favicon.svg')} />
   </head>
   <body>

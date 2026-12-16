@@ -56,7 +56,18 @@ At build time, `src/lib/roots.ts` grows the hero illustration from the logo’s 
 
 The manuscript, reading interface, and book tools live in [book/](book/).
 
-Use the book’s pinned Pipal source when refreshing the screenshots. `public/new-chat.png` comes from Pipal’s README. The files in `public/shade-assets/` and the Fira Code font in `src/assets/` come from `packages/web/src/extensions/shade/`. Check the names in `src/data/shade.ts` and colors in `src/styles/tokens.css` against Shade’s `themes/` directory.
+Use the book’s pinned Pipal source when refreshing the screenshots. `public/new-chat.png` comes from Pipal’s README. The screenshots and licenses in `public/shade-assets/` and the Fira Code font in `src/assets/` come from `packages/web/src/extensions/shade/`. Check the names in `src/data/shade.ts` and colors in `src/styles/tokens.css` against Shade’s `themes/` directory.
+
+## Social previews
+
+`src/components/PageMeta.astro` writes the Open Graph and Twitter tags for both sites. The homepage uses `public/og.png`. The [book cover](book/README.md#repository-artwork) appears on book links with the title and summary of the page you share.
+
+To refresh `public/shade-assets/social-preview.png`, run these commands from the repository root with the book’s Playwright Chromium installed. The script uses the tree, fonts, and colors from the built Shade page. The next build includes the new image.
+
+```sh
+pnpm astro build
+node book/scripts/shade-preview.mjs
+```
 
 ## Contributing
 

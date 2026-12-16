@@ -15,14 +15,14 @@ const sections = [
   { id: 'source', label: 'Source' }
 ];
 const source = links.github + '/tree/main/packages/web/src/extensions/shade';
-const screenshot = {
-  path: '/shade-assets/welcome.png', width: 1280, height: 768,
-  alt: 'Shade’s welcome panel with the Local echo model and Everforest palette in a new Pipal chat.'
+const image = {
+  path: asset('/shade-assets/social-preview.png'), width: 1200, height: 630,
+  alt: 'Shade, built into Pipal. 17 palettes and a Markdown notebook. A dotted peepal tree and swatches show the Everforest colors.'
 };
 const notes = asset('/shade-assets/notes.png');
 ---
 
-<Base title="Shade" image={screenshot}
+<Base title="Shade" {image}
   description="Shade comes with Pipal. Try all 17 palettes, customize a sample chat and see how to save a reply in your Markdown notebook.">
   <Header sections={sections} />
   <main id="main" class="shade">
@@ -64,7 +64,7 @@ const notes = asset('/shade-assets/notes.png');
           </div>
           <p class="prompt"><span aria-hidden="true">❯</span> What are we working on?<i></i></p>
           <figcaption>
-            <a href={asset(screenshot.path)}>View the full workspace <Icon name="external" size={17} /></a>
+            <a href={asset('/shade-assets/welcome.png')}>View the full workspace <Icon name="external" size={17} /></a>
           </figcaption>
         </figure>
       </div>

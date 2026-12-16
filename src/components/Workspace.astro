@@ -1,8 +1,5 @@
 ---
 import { asset, links } from '../data/site';
-import Icon from './Icon.astro';
-
-const screenshot = asset('/new-chat.png');
 ---
 
 <section id="workspace" class="section wrap" aria-labelledby="workspace-title">
@@ -14,18 +11,13 @@ const screenshot = asset('/new-chat.png');
     <p><a href={links.shade}>Shade</a> is on by default. It shows your model above the message box and adds a Markdown notebook. Open <strong>Appearance</strong> to choose from 17 palettes.</p>
   </header>
 
-  <a class="preview" href={screenshot}>
-    <figure>
-      <img
-        src={screenshot} width="2400" height="1380" loading="lazy" decoding="async"
-        alt="Pipal’s new chat screen with recent chats in the sidebar, a model and workspace summary, and a draft asking for release notes from Git commits."
-      />
-      <figcaption>
-        <span>Everforest with Fira Code.</span>
-        <span class="expand">View full size <Icon name="external" size={18} /></span>
-      </figcaption>
-    </figure>
-  </a>
+  <figure>
+    <img
+      src={asset('/new-chat.png')} width="2400" height="1380" loading="lazy" decoding="async"
+      alt="Pipal’s new chat screen with recent chats in the sidebar, a model and workspace summary, and a draft asking for release notes from Git commits."
+    />
+    <figcaption>Everforest with Fira Code.</figcaption>
+  </figure>
 </section>
 
 <style>
@@ -38,13 +30,7 @@ const screenshot = asset('/new-chat.png');
   }
   h2 { margin-bottom: 0; }
   em { color: var(--accent); }
-  .preview {
-    display: block;
-    margin-top: var(--space-6);
-    text-decoration: none;
-    cursor: zoom-in;
-  }
-  figure { margin: 0; }
+  figure { margin: var(--space-6) 0 0; }
   img {
     display: block;
     width: 100%;
@@ -53,27 +39,13 @@ const screenshot = asset('/new-chat.png');
     box-shadow: var(--shadow-card);
   }
   figcaption {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    margin-top: var(--space-2);
+    margin-top: var(--space-4);
     color: var(--ink-soft);
     font: 450 var(--text-ui)/1.5 var(--font-ui);
   }
-  .expand {
-    color: var(--link);
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    gap: var(--space-1);
-    padding-block: var(--space-3);
-    font-weight: 600;
-  }
-  .preview:hover .expand { text-decoration: underline; }
   @media (max-width: 56rem) {
     .section-head { display: block; }
     h2 { margin-bottom: var(--space-4); }
-    .preview { margin-top: var(--space-5); }
+    figure { margin-top: var(--space-5); }
   }
 </style>
