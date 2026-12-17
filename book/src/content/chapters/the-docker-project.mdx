@@ -165,7 +165,7 @@ The Docker entry in **Settings → Workspace** and the **Runtime** panel for a D
   <Walkthrough id="docker-bash" title="An approved Bash call" {...bashCall} />
 </Figure>
 
-After approval, Pipal routes the call to the location’s Bash tool, which checks where the command should start and requests the volume lock. `exclusive` uses `locks.request` from `node:worker_threads` with a name for this open backend. Calls run one at a time in the order they reach the lock. If you press **Stop** while your call waits, its abort signal takes it out of line and earlier calls can finish. <Source file="packages/server/src/workspace-locations.ts" /> <Source file="packages/server/src/project-shell.ts" />
+After approval, Pipal routes the call to the location’s Bash tool, which checks where the command should start and requests the volume lock. `exclusive` uses `locks.request` from `node:worker_threads` with a name for this open backend. Calls run one at a time in the order they reach the lock. If you press **Stop response** while your call waits, its abort signal takes it out of line and earlier calls can finish. <Source file="packages/server/src/workspace-locations.ts" /> <Source file="packages/server/src/project-shell.ts" />
 
 Docker prepares the container with `docker create`. Pipal then asks Docker to start the container and attach to it, which means the client stays connected to the command’s output. The transcript shows output as it arrives and keeps the last part if the command prints more than fits. When a command finishes within its time allowance, Pipal reports its exit code, the number a program returns to say whether it succeeded. Pipal attempts cleanup before the next call can take its turn. <Source file="packages/server/src/project-shell.ts" /> <Source file="packages/server/src/project-tool-definitions.ts" />
 
@@ -269,7 +269,7 @@ try {
 
 The default host list includes two independent web grants. Use `extensions.add` for extra tools to retain both web routes. A strict `extensions.enabled` list must include the web and project bundles you want. Restart after changing the list. <Source file="packages/server/src/config.ts" /> <Source file="packages/server/src/main.ts" />
 
-Pipal’s instructions say to read known URLs directly. For discovery, `search_public_web` sends the query from the Pipal host to Exa. For a specific page, `read_url` sends a public HTTPS URL to Jina Reader. Both tools return text to the chat. The project container keeps its offline network setting throughout. <Source file="agents/chat.md" /> <Source file="packages/server/src/public-web.ts" />
+Pipal’s instructions say to try the provider’s own web tools first. When hosted search is unavailable, `search_public_web` sends the query from the Pipal host to Exa. As a last resort for missing page content, `read_url` sends a public HTTPS URL to Jina Reader. Both tools return text to the chat. The project container keeps its offline network setting throughout. <Source file="agents/chat.md" /> <Source file="packages/server/src/public-web.ts" />
 
 ## A clone gets a network connection and a smaller mount
 

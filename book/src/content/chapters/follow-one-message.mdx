@@ -35,7 +35,7 @@ export const messagePath = [
   { from: 'hono', to: 'core', label: 'submit()', title: 'Take a turn in the admission queue', body: 'Hono checks host, Origin, session, body size, and JSON before calling `runtime.submit()`. Core validates the input, then takes its turn in the queue and looks for a receipt. For a fresh send it checks archive status and chat activity before looking up the model and checking host capacity.' },
   { from: 'core', to: 'pi', label: 'conv.admit()', title: 'Place the input inside the commit', body: 'Core asks Pi Durable to place the input with `whenBusy: "reject"`. In the same transaction Core records the deadline.' },
   { from: 'pi', to: 'disk', kind: 'store', label: 'Commit', title: 'Save the question and its work together', body: 'The commit stores the user entry, the generation task, the submission record, and the deadline.' },
-  { from: 'hono', to: 'browser', kind: 'reply', label: '202 Accepted', title: 'Acknowledge the POST', body: 'Core checks and arms the deadline after the commit, then returns `{id, requestId}`. Hono sends that receipt. The tab clears the draft if it is still the draft for this attempt.', note: 'The next steps follow generation and the events GET. Both can already be making progress before the 202 arrives.' },
+  { from: 'hono', to: 'browser', kind: 'reply', label: '202 Accepted', title: 'Acknowledge the POST', body: 'Core checks and arms the deadline after the commit, then returns `{id, requestId, messageId}`. Hono sends that receipt. The tab clears the draft if it is still the draft for this attempt.', note: 'The next steps follow generation and the events GET. Both can already be making progress before the 202 arrives.' },
   { from: 'pi', to: 'model', label: 'Model request', title: 'Ask the model to answer', body: 'The admitted generation task prepares a request from the active conversation and agent settings. Pi AI handles the call to the selected provider.' },
   { from: 'model', to: 'pi', kind: 'event', label: 'Partial text', title: 'Catch the first words', body: 'As text comes back, Pi Durable updates the live generation in `pi.live`.' },
   { from: 'hono', to: 'core', label: 'watch()', title: 'Open the conversation watch', body: 'On the events request, Hono calls `runtime.watch()` and awaits its first value before opening the 200 event stream.', note: 'The watch can produce its first value before the model starts.' },
@@ -73,6 +73,8 @@ export const receiptParts = [
   { text: '"id": "7"', id: 'submission', label: 'Submission ID', body: 'Pi Durable assigns it. Core returns it as a string that identifies the accepted submission.' },
   { text: ',\n  ' },
   { text: '"requestId": "b0a52c40-34a1-43e1-9bec-bdf9d86dc8fd"', id: 'echo', label: 'The key you sent', body: 'Core echoes the key from the request.' },
+  { text: ',\n  ' },
+  { text: '"messageId": "11.0"', id: 'message', label: 'Message ID', body: 'The tab uses this ID to tell when the stream has caught up with the send.' },
   { text: '\n}' }
 ];
 
@@ -98,17 +100,17 @@ You type “Why do shadows change length?” in a new chat and press Send. Your 
   ]} />
 </Figure>
 
-Before Send, you can change the model or reasoning effort while the chat is still a draft. On the first Send, the browser takes the first line of your question for the title and sends it to `POST /api/v1/conversations` with the draft settings. Shared agent instructions guide the work, the model does the answering, and a supported thinking level requests a reasoning effort. If the host advertises workspace locations, the draft carries a workspace <Term id="workspace-location">location</Term> choice. It also carries any selected project or automatic approval settings. [The Svelte workspace](/the-svelte-workspace/) follows the draft inside the browser. <Source file="packages/web/src/App.svelte" /> <Source file="packages/core/src/index.ts" />
+Before Send, you can change the model or reasoning effort while the chat is still a draft. On the first Send, the browser takes the first line of your question for the title and sends it to `POST /api/v1/conversations` with the draft settings. Shared agent instructions guide the work, the model does the answering, and a supported thinking level requests a reasoning effort. If the host advertises workspace locations, the draft carries a workspace <Term id="workspace-location">location</Term> choice. It also carries any selected project or automatic approval settings. [The Svelte workspace](/the-svelte-workspace/) follows the draft inside the browser. <Source file="packages/web/src/lib/message-delivery.ts" /> <Source file="packages/core/src/index.ts" />
 
 Core’s `create()` saves the location in `pipal.chat`, along with the project and scope when applicable. The scope lets Core check that the workspace still has the same identity. You can [switch locations](/three-ways-to-touch-a-project/#switch-locations-in-the-same-chat) between replies. <Source file="packages/core/src/index.ts" />
 
 <Aside>
-The browser takes up to 72 UTF-16 code units for the title it proposes. Your full trimmed question travels in the message POST. <Source file="packages/web/src/App.svelte" />
+The browser takes up to 72 UTF-16 code units for the title it proposes. Your full trimmed question travels in the message POST. <Source file="packages/web/src/lib/message-delivery.ts" />
 </Aside>
 
 The creation request also carries a <Term id="request-id">request ID</Term>, a key the server can use to recognize the same operation on retry. For a first attempt the server saves the key with the new conversation and returns `201 Created` with a <Term id="conversation-snapshot">conversation snapshot</Term>. A snapshot is the view of a chat at a moment in time. On this first attempt, the snapshot describes an empty chat. A matching creation retry gets the current snapshot of the existing chat. <Source file="packages/core/src/index.ts" /> <Source file="packages/server/src/app.ts" />
 
-The visible tab selects the conversation, applies that snapshot, and creates an EventSource for `GET /api/v1/conversations/:id/events?delta=1`. It then fingerprints the message and posts it to `/api/v1/conversations/:id/messages` with a separate request ID. The browser starts the watch without waiting for the GET to connect. In an existing chat, Send uses the conversation ID it already has. <Source file="packages/web/src/App.svelte" /> <Source file="packages/web/src/lib/watch-conversation.ts" />
+The visible tab selects the conversation, applies that snapshot, and creates an EventSource for `GET /api/v1/conversations/:id/events?delta=1`. It then fingerprints the message and posts it to `/api/v1/conversations/:id/messages` with a separate request ID. The browser starts the watch without waiting for the GET to connect. In an existing chat, Send uses the conversation ID it already has. <Source file="packages/web/src/lib/chat-workspace.svelte.ts" /> <Source file="packages/web/src/lib/watch-conversation.ts" />
 
 ## The receipt says Pipal has accepted the question
 
@@ -118,7 +120,7 @@ The visible tab selects the conversation, applies that snapshot, and creates an 
 
 [The Hono server](/the-hono-server/) checks the destination, where the write came from, whether you’re signed in, and whether the body fits and has the expected fields. It passes the message to `runtime.submit()`. <Source file="packages/server/src/request-guards.ts" /> <Source file="packages/server/src/app.ts" />
 
-Imagine pressing Send here while another tab switches the chat from Docker to your computer. When the host offers workspace choices, the browser includes the <Term id="workspace-revision">workspace revision</Term> it saw when you pressed Send. If the switch wins, Core refuses the new message with 409 so you can check where your request would run. <Source file="packages/web/src/App.svelte" /> <Source file="packages/core/src/index.ts" />
+Imagine pressing Send here while another tab switches the chat from Docker to your computer. When the host offers workspace choices, the browser includes the <Term id="workspace-revision">workspace revision</Term> it saw when you pressed Send. If the switch wins, Core refuses the new message with 409 so you can check where your request would run. <Source file="packages/web/src/lib/chat-workspace.svelte.ts" /> <Source file="packages/core/src/index.ts" />
 
 Core gives each attempt its turn before deciding whether it can start answering. For this new chat with capacity available, Core asks Pi Durable to place the input and saves the deadline in the same commit. That step is <Term id="admission">admission</Term>. One transaction in `durable.sqlite` commits your question, the generation task that will answer it, the submission receipt, and the deadline together. [The core runtime](/the-core-runtime/#admission) explains how Core makes that decision. <Source file="packages/core/src/index.ts" /> <Source repo="pi" file="packages/durable/README.md" />
 
@@ -130,7 +132,7 @@ Core gives each attempt its turn before deciding whether it can start answering.
 The message POST returns a receipt after the commit. The events connection shows what’s in the chat. Your question can appear in the transcript before the receipt reaches the browser.
 </Callout>
 
-After the browser receives and parses the `202 Accepted` receipt, it clears the draft if it still matches the attempt. Your question appears when the watch reports the saved entry. The timing of the two requests can leave the composer empty briefly before the question appears. The client draws the transcript from the server’s view of the conversation. <Source file="packages/web/src/App.svelte" />
+The tab shows your question as soon as you press Send. That preview lives outside the saved transcript. The receipt clears the matching draft, and the stream supplies the saved entry. Either can arrive first. <Source file="packages/web/src/lib/chat-workspace.svelte.ts" /> <Source file="packages/web/src/lib/message-delivery.ts" />
 
 <Aside>
 The receipt’s `id` names the submission. The chat has its own ID, and a running snapshot gives you a task ID in `runId`. <Source file="packages/core/src/index.ts" /> <Source file="packages/core/src/view.ts" />
@@ -138,13 +140,13 @@ The receipt’s `id` names the submission. The chat has its own ID, and a runnin
 
 <DeepDive title="What the POST actually waits for">
 
-For a fresh text submission, `submit()` makes a `conv.commit()` call. Inside it, `place()` calls `conv.admit()` with `whenBusy: 'reject'` and then sets the deadline. Pi’s contract makes the admission provisional until the whole commit lands. After that, Core calls `arm()` for the freshly placed submission while it still holds its turn in `exclusive()`. <Source file="packages/core/src/index.ts" /> <Source repo="pi" file="packages/durable/README.md" />
+For a fresh text submission, `submit()` makes a `conv.commit()` call. Inside it, `place()` calls `conv.admit()` with `whenBusy: 'reject'` and then sets the deadline. Pi’s contract makes the admission provisional until the whole commit lands. After that, Core calls `armAndReadEntry()` for the freshly placed submission while it still holds its turn in `exclusive()`. <Source file="packages/core/src/index.ts" /> <Source repo="pi" file="packages/durable/README.md" />
 
 ```ts title="packages/server/src/app.ts" source
 const chat = api.basePath('/conversations/:id');
 // …
 chat.post('/messages', async c => {
-  const { text, requestId, attachmentIds, textFiles, timezone, workspaceRevision }
+  const { text, requestId, attachmentIds, textFiles, timezone, workspaceRevision, steerId }
     = await body(c, message);
   const files = attachmentIds?.length
     ? { ids: attachmentIds, prepare: (vision: boolean) =>
@@ -152,11 +154,11 @@ chat.post('/messages', async c => {
     : undefined;
   return c.json(await runtime.submit(
     c.req.param('id'), text, requestId, files, textFiles, timezone?.trim(),
-    workspaceRevision), 202);
+    workspaceRevision, steerId), 202);
 });
 ```
 
-Browser API calls add the build’s base path and `api/v1/`, encode the POST body as JSON, and parse the JSON response. On the server, that `await` covers admission. Pi runs the generation task separately. Core starts a submission wait in `arm()`, uses its settlement to disarm the timer, and awaits the deadline check before returning. For files, the route supplies a preparation function and Core can release its place in the queue while preparation runs. [Files in, artifacts out](/files-and-artifacts/) follows that path. <Source file="packages/web/src/lib/api.ts" /> <Source file="packages/core/src/index.ts" />
+Browser API calls add the build’s base path and `api/v1/`, encode the POST body as JSON, and parse the JSON response. On the server, that `await` covers admission. Pi runs the generation task separately. Core starts a submission wait in `armAndReadEntry()`, uses its settlement to disarm the timer, and awaits the deadline check before returning. For files, the route supplies a preparation function and Core can release its place in the queue while preparation runs. [Files in, artifacts out](/files-and-artifacts/) follows that path. <Source file="packages/web/src/lib/api.ts" /> <Source file="packages/core/src/index.ts" />
 
 </DeepDive>
 
@@ -190,9 +192,9 @@ In your own workspace, open the browser’s Network panel, start a fresh chat, a
 A connection can drop after Pipal commits the question. When Send is available again in that chat, sending the same payload lets the browser reuse the attempt’s saved request ID and recover its receipt.
 </Callout>
 
-Core compares the text, the upload IDs in order, and the names and contents of inline text files in order. A match returns the original submission’s receipt, even if the run has already ended. A different payload under that same ID is a conflict. If the outgoing payload changes, the browser gives it a new ID. <Source file="packages/core/src/index.ts" /> <Source file="packages/web/src/App.svelte" />
+Core compares the text, the upload IDs in order, and the names and contents of inline text files in order. A match returns the original submission’s receipt, even if the run has already ended. A different payload under that same ID is a conflict. If the outgoing payload changes, the browser gives it a new ID. <Source file="packages/core/src/index.ts" /> <Source file="packages/web/src/lib/message-delivery.ts" />
 
-A run can finish with an answer or failure, or end because you stopped it or its time ran out. The browser sends Stop to `POST /api/v1/conversations/:id/stop?runId=…`, using the task ID from the running snapshot. It sends an empty JSON object and Hono replies with `202 Accepted` and `{ok: true}`, even if the task has already given way to another one. A stale task ID leaves the new task alone. Closing the tab ends the watch without stopping the run. <Source file="packages/web/src/App.svelte" /> <Source file="packages/server/src/app.ts" />
+A run can finish with an answer or failure, or end because you stopped it or its time ran out. The browser sends Stop to `POST /api/v1/conversations/:id/stop?runId=…`, using the task ID from the running snapshot. It sends an empty JSON object and Hono replies with `202 Accepted` and `{ok: true}`, even if the task has already given way to another one. A stale task ID leaves the new task alone. Closing the tab ends the watch without stopping the run. <Source file="packages/web/src/lib/Composer.svelte" /> <Source file="packages/server/src/app.ts" />
 
 <Aside>
 Pi Durable’s generation task ID can change between tool rounds. The browser uses the ID it sees when you click Stop. Core checks it and aborts that task by ID. <Source file="packages/core/src/index.ts" /> <Source file="packages/core/test/runtime.test.ts" />
@@ -202,9 +204,9 @@ When a top-level chat offers **Resume response**, you can continue after Stop, a
 
 <DeepDive title="What a repeated request can recover">
 
-The browser stores the request ID alongside a SHA-256 digest of the text, inline files and upload IDs. The time zone and workspace revision sit outside that fingerprint. On another attempt it reuses the ID when the digest matches. Core does its own comparison against the stored entry. The model-specific preparation of uploads can change, so Core compares the original upload IDs. <Source file="packages/web/src/App.svelte" /> <Source file="packages/web/src/lib/drafts.ts" /> <Source file="packages/core/src/index.ts" />
+The browser stores the request ID alongside a SHA-256 digest of the text, inline files and upload IDs. The time zone and workspace revision sit outside that fingerprint. On another attempt it reuses the ID when the digest matches. Core does its own comparison against the stored entry. The model-specific preparation of uploads can change, so Core compares the original upload IDs. <Source file="packages/web/src/lib/message-delivery.ts" /> <Source file="packages/web/src/lib/drafts.ts" /> <Source file="packages/core/src/index.ts" />
 
-The creation POST has a separate receipt keyed by its UUID, and a retry can recover the original chat before the message is sent. After a lost reply, the browser reuses that saved creation request if the location and project are both unchanged. If the recovered chat has switched workspaces, App keeps the draft and stops before posting the message. Otherwise it can PATCH changes to the model, thinking level or approval mode before selecting the chat. A rejected creation with HTTP 400 clears the saved attempt so the next try can use a new request ID. <Source file="packages/web/src/App.svelte" /> <Source file="packages/core/src/index.ts" />
+The creation POST has a separate receipt keyed by its UUID, and a retry can recover the original chat before the message is sent. After a lost reply, the browser reuses that saved creation request if the location and project are both unchanged. If the recovered chat has switched workspaces or already has a draft, App keeps the draft and stops before posting the message. Otherwise it can PATCH changes to the model, thinking level or approval mode before selecting the chat. A rejected creation with HTTP 400 clears the saved attempt so the next try can use a new request ID. <Source file="packages/web/src/lib/message-delivery.ts" /> <Source file="packages/core/src/index.ts" />
 
 A previous matching submission returns before the archive, model, capacity and workspace revision checks for fresh work. A lost HTTP response therefore leaves two possibilities. A retry can get the receipt the first attempt saved, or it can be the attempt that actually places the input. The watch supplies the chat’s current state in both cases. <Source file="packages/core/src/index.ts" />
 

@@ -132,7 +132,7 @@ Pipal uses one set of <Term id="agent-settings">agent settings</Term>, with inst
 
 For project work, the signed-in owner enables a <Term id="workspace-location">location</Term> in **Settings → Workspace**. Pipal can work on the host with **This machine**, connect to a development account with **SSH machine**, or work in a container with **Docker**. Local commands run as the Pipal service user and can read its files, including chats and the saved model login. <Source file="packages/web/src/lib/DeveloperWorkspace.svelte" /> <Source file="packages/server/src/workspace-locations.ts" />
 
-The first Send saves your choice with the chat. Later, when the work is finished, open **Workspace** in the composer to [switch locations](/three-ways-to-touch-a-project/#switch-locations-in-the-same-chat). You keep the conversation. The files stay where you worked on them. <Source file="packages/web/src/lib/WorkspacePicker.svelte" /> <Source file="packages/core/src/index.ts" />
+The first Send saves your choice with the chat. Later, when the work is finished, open **Workspace** beside the chat title to [switch locations](/three-ways-to-touch-a-project/#switch-locations-in-the-same-chat). You keep the conversation. The files stay where you worked on them. <Source file="packages/web/src/lib/WorkspacePicker.svelte" /> <Source file="packages/core/src/index.ts" />
 
 With **Docker**, the shell runs without network access. Pipal can use separately enabled web tools for public documentation. [Where everything lives and runs](/where-everything-lives/#project-files-live-where-the-tools-run) follows those paths. <Source file="packages/server/src/project-shell.ts" /> <Source file="agents/chat.md" />
 

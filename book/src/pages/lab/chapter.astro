@@ -8,7 +8,7 @@ import type { Lane } from '../../components/interactive/types';
 const { Walkthrough, Explorer, FileTree, Anatomy, Compare, Quiz, StreamPlayer } = interactive;
 const lanes: Lane[] = [
   ...data.lanes.map((lane, index) => ({ ...lane, sub: [
-    'packages/web/src/App.svelte', 'packages/server/src/app.ts', 'packages/core/src/index.ts',
+    'packages/web/src/lib/message-delivery.ts', 'packages/server/src/app.ts', 'packages/core/src/index.ts',
     '@earendil-works/pi-durable', 'data/durable.sqlite',
   ][index] })),
   { id: 'provider', label: 'Model provider', sub: 'Provider API', layer: 'outside' },

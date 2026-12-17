@@ -67,7 +67,9 @@ You remember asking about a train connection, but the chat title was something l
   <Walkthrough id="search-trip" title="A search from the sidebar" {...searchTrip} />
 </Figure>
 
-Type a few remembered words into **Search chats**. The browser waits for a short pause, then sends the query to `GET /api/v1/conversations/search` with the current view, recent or archived. Core searches the chats in that view. Title matches come first, including titles whose matching text never occurs in the conversation. <Source file="packages/web/src/App.svelte" /> <Source file="packages/core/src/transcript-search.ts" />
+Type a few remembered words into **Search chats**. The browser waits for a short pause, then sends the query to `GET /api/v1/conversations/search` with the current view, recent or archived. Core searches the chats in that view. Title matches come first, including titles whose matching text never occurs in the conversation. <Source file="packages/web/src/lib/Sidebar.svelte" /> <Source file="packages/core/src/transcript-search.ts" />
+
+The first line of your message or the name of your first attachment gives a new web chat its initial title. After the first and fifth successful replies, Pipal asks the chat’s model for a short title in the background. Local echo skips this step. Rename the chat to keep your own title, even if a suggestion is on its way. <Source file="packages/web/src/lib/message-delivery.ts" /> <Source file="packages/core/src/index.ts" />
 
 <Callout type="plain" title="The catalog and the books">
 
@@ -79,7 +81,7 @@ The catalog is a <Term id="full-text-index">full-text index</Term> built with SQ
 
 <Aside>
 
-Sidebar search looks through saved chats on the host. With `pipal.web-search`, a compatible model provider can search during a reply. With `pipal.public-web`, the host can ask Exa to find pages or Jina Reader to read one. [Tools and extensions](/tools-and-extensions/) explains the two grants enabled by default. <Source file="packages/core/src/hosted-search.ts" /> <Source file="packages/server/src/public-web.ts" />
+Sidebar search looks through saved chats on the host. With `pipal.web-search`, a compatible model provider can search during a reply. With `pipal.public-web`, the host can fall back to Exa when hosted search is unavailable or ask Jina Reader for missing page content. [Tools and extensions](/tools-and-extensions/) explains the two grants enabled by default. <Source file="packages/core/src/hosted-search.ts" /> <Source file="packages/server/src/public-web.ts" />
 
 </Aside>
 
@@ -158,7 +160,7 @@ If the backward scan encounters a head change, edits, or an entry the fast path 
   <Anatomy id="session-report" title="Reading a session report" lang="json" parts={sessionReport} />
 </Figure>
 
-From the context meter choose **Session stats**, or enter `/session` in the composer. For a saved chat the dialog fetches `GET /api/v1/conversations/:id/session-info` on open and offers **Refresh statistics**. Alongside the current context it shows cumulative tokens, recorded times for models and tools, and estimated cost at API prices. The storage section gives the conversation ID and the SQLite file that holds it. <Source file="packages/web/src/App.svelte" /> <Source file="packages/web/src/lib/SessionDetails.svelte" />
+From the context meter choose **Session stats**, or enter `/session` in the composer. For a saved chat the dialog fetches `GET /api/v1/conversations/:id/session-info` on open and offers **Refresh statistics**. Alongside the current context it shows cumulative tokens, recorded times for models and tools, and estimated cost at API prices. Token counts and estimated costs exclude automatic titles. The storage section gives the conversation ID and the SQLite file that holds it. <Source file="packages/web/src/lib/ContextMeter.svelte" /> <Source file="packages/web/src/lib/SessionDetails.svelte" />
 
 The **Input** row counts fresh input together with prompt-cache reads and writes. A *prompt cache* lets a provider reuse work it did on an earlier prompt. The **Cached** row shows how much input was read from that cache. **Uncached** includes tokens written into the cache as well as fresh input. If the chat owns delegated child conversations, their combined usage has a separate row and the cost at the top includes it. <Source file="packages/core/src/session-info.ts" /> <Source file="packages/web/src/lib/SessionDetails.svelte" />
 

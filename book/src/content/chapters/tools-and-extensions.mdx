@@ -38,7 +38,7 @@ export const searchRound = {
   ],
   steps: [
     { from: 'pi', to: 'core', label: 'Request hook', title: 'Pi has a provider request ready', body: 'Pi invokes the selected search extension’s hook. Pipal checks the model and request for search compatibility.' },
-    { from: 'core', to: 'pi', label: 'Add search', kind: 'reply', title: 'Pipal adds the provider’s search declaration', body: 'On a compatible OpenAI Responses request, the added type is `web_search`. Any local function declarations stay in the request.' },
+    { from: 'core', to: 'pi', label: 'Add search', kind: 'reply', title: 'Pipal adds the provider’s search declaration', body: 'On a compatible OpenAI Responses request, the added type is `web_search`. Pipal removes the fallback search declaration and keeps the other functions.' },
     { from: 'pi', to: 'provider', label: 'Generate', title: 'The provider receives one generation request', body: 'The provider can decide to search while generating its answer.' },
     { from: 'provider', to: 'provider', label: 'Search', kind: 'self', title: 'The provider handles the search', body: 'The search runs outside the Pipal host, within the provider’s generation.' },
     { from: 'provider', to: 'pi', label: 'Provider events', kind: 'event', title: 'The provider streams progress', body: 'The search events belong to the same generation as the answer.' },
@@ -135,7 +135,7 @@ When the process dies in the middle of a tool invocation, Pi reruns it on recove
 | `pipal.coding` (server) | `read`, `edit`, `write`, `publish_file`. **In the default list.** Pipal with a current workspace binding. <Source file="packages/server/src/project-coding.ts" /> |
 | `pipal.bash` (server) | `bash` at each location. **This machine** adds `bash_background`, `background_jobs` and `stop_background_job`. **Docker** adds `git_clone` if `allow_git_clone` is enabled. **In the default list.** Requires a current binding. <Source file="packages/server/src/project-tool-definitions.ts" /> |
 | `pipal.web-search` (core) | Provider request hook. **Default on.** Pipal, with a compatible model and request. |
-| `pipal.public-web` (server) | `search_public_web` searches with Exa. `read_url` reads a page through Jina Reader. **Default on.** Pipal can use both without a web-service API key. |
+| `pipal.public-web` (server) | `search_public_web` offers Exa when hosted search is unavailable. `read_url` reads a page through Jina Reader. **Default on.** Pipal can use both without a web-service API key. |
 | `pipal.clock` (server) | `current_time`. **Default on.** A fresh UTC reading. |
 | `shade` (server) | **Default on.** Serves [Shade Notes](/extending-the-ui/#shade-combines-the-extension-hooks) over HTTP to signed-in browsers. Adds no model tools. <Source file="packages/server/src/extensions/shade/notes.mjs" /> |
 | `codemode` (Pi Durable) | `codemode`. **Default off.** Pipal when enabled. |
@@ -220,9 +220,9 @@ A module can also name a Code Mode namespace so scripts can discover its tools t
   <Walkthrough id="hosted-search-round" title="A search inside one generation" {...searchRound} />
 </Figure>
 
-Ask Pipal a question that needs current public information. With `pipal.web-search` enabled and a compatible model selected, Pipal can give the provider permission to search. A *generation hook*, code Pi runs on the way to the provider, adds the provider’s own search declaration to the request. That makes it <Term id="hosted-search">hosted search</Term>. The search takes place while the provider is producing the answer, so there’s no local tool handler to return a result. <Source file="agents/chat.md" /> <Source file="packages/core/src/hosted-search.ts" />
+With `pipal.web-search` enabled, a *generation hook* runs on the way to a compatible provider. It adds a search declaration to the request. The provider can then search while producing the answer. That’s <Term id="hosted-search">hosted search</Term>. <Source file="agents/chat.md" /> <Source file="packages/core/src/hosted-search.ts" />
 
-While the answer streams, Pipal reads the provider’s progress and citations. It attaches searches and sources to the assistant message as metadata, information about the answer that travels with it. You can see search activity before the first words and find the cited sources when you reopen the chat. <Source file="packages/core/src/hosted-search.ts" /> <Source file="packages/core/src/view.ts" />
+Expand **Web search** in the transcript to see the queries and pages the provider reports. Pipal saves search activity and citations as metadata on the answer. That’s why you can reopen the chat and still follow its source links. <Source file="packages/web/src/lib/SearchActivity.svelte" /> <Source file="packages/core/src/view.ts" />
 
 <DeepDive title="When adapters add search and what they record">
 
@@ -234,13 +234,15 @@ OpenAI reports search items and annotations in its event stream or terminal resp
 
 ## The host can look up a public page
 
-Ask Pipal to read `https://nodejs.org/api/fs.html`. With `pipal.public-web` granted, `read_url` sends that URL from the host to Jina Reader and returns the extracted Markdown. To find a page, `search_public_web` sends a query to Exa and returns titles, URLs and excerpts. <Source file="packages/server/src/public-web.ts" />
+Ask Pipal to check `https://nodejs.org/api/fs.html`. A link alone does not trigger a fetch. The instructions tell Pipal to try the provider’s own tools first. If the sources it has still lack a detail, `read_url` can send the public URL to Jina Reader and return the page as Markdown. <Source file="agents/chat.md" /> <Source file="packages/server/src/public-web.ts" />
 
-Both web extensions are in the default host list, and the agent receives them. Its instructions say to read a known URL directly and use hosted search or Exa to discover sources or fill gaps. Keep private files, credentials, internal URLs, and host details out of these requests. <Source file="agents/chat.md" /> <Source file="packages/server/src/config.ts" />
+Both web extensions are on by default. When hosted search is unavailable or disabled, `search_public_web` lets the host send a query to Exa for titles, URLs and excerpts. Keep private details out of both queries and URLs. <Source file="packages/core/src/hosted-search.ts" /> <Source file="packages/server/src/config.ts" />
 
 Either web extension can work in a Docker chat. Bash and ordinary file calls still run offline. Both **Settings → Workspace** and **Runtime** show “Shell commands run without network access.” The separately gated `git_clone` uses its own networked stage to bring a repository into the [Docker project](/the-docker-project/). <Source file="packages/server/src/project-shell.ts" /> <Source file="packages/web/src/lib/workspace-choice.ts" />
 
 <DeepDive title="What Exa and Jina Reader receive">
+
+When `hostedSearchPayload()` selects hosted search, it removes `search_public_web` from tool declarations, including declarations in the input history. It keeps earlier calls and results. With both routes enabled, the hook records the choice on the generation task. Even if the model calls the old function, `checkSearchFallback()` refuses the call before it reaches Exa. <Source file="packages/core/src/hosted-search.ts" /> <Source file="packages/core/src/index.ts" />
 
 `search_public_web` accepts a nonblank query of up to 400 UTF-16 code units. The host trims it and calls Exa’s `web_search_exa` tool with a JSON-RPC POST to `https://mcp.exa.ai/mcp`. Exa can reply with JSON or a stream of events. For a stream, `readExaReplyEvent()` passes the incoming bytes to Pi AI’s `SseDecoder` and selects the reply with the request’s ID. Pipal then checks the URLs in the first five hits and drops hits that fail validation. Each title is capped at 256 code units and each excerpt at 1,500. <Source file="packages/server/src/public-web.ts" />
 

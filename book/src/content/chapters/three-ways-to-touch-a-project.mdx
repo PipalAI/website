@@ -147,7 +147,7 @@ On a fresh installation, the owner opens **Settings → Workspace** with every l
 
 The same panel has a separate **Start new chats in YOLO mode** checkbox. It starts off. Enabling it gives each new chat with workspace access a grant for its own workspace. You can override the default in the composer before the first send. [Approvals and YOLO](/approvals-and-yolo/#yolo-gives-one-chat-permission-to-keep-going) follows a command through that check. <Source file="packages/web/src/lib/DeveloperWorkspace.svelte" /> <Source file="packages/core/src/index.ts" />
 
-A new draft starts at the default location. Click the location in the composer to open **Workspace**. Choose a location and, where available, a **Project**. Choose **Use workspace** to update the draft. The first Send saves that choice with the chat. <Source file="packages/web/src/lib/WorkspacePicker.svelte" /> <Source file="packages/web/src/App.svelte" />
+A new draft starts at the default location. Click the location in the composer to open **Workspace**. Choose a location and, where available, a **Project**. Choose **Use workspace** to update the draft. The first Send saves that choice with the chat. <Source file="packages/web/src/lib/WorkspacePicker.svelte" /> <Source file="packages/web/src/lib/Composer.svelte" />
 
 By default, Pipal asks before edits, writes, commands and copying a file into the chat with `publish_file`. Checking a local job skips approval, as `read` does. Starting or stopping one needs approval. [Approvals and YOLO](/approvals-and-yolo/) explains what you’re agreeing to when the card appears. For longer assignments in named projects, see [Workers](/workers/). <Source file="packages/core/src/index.ts" /> <Source file="packages/server/src/project-coding.ts" />
 
@@ -171,7 +171,7 @@ Suppose you schedule a <Term id="routine">routine</Term> to update a weekly repo
     ]} />
 </Figure>
 
-Open **Workspace**, choose **No workspace**, then confirm with **Switch workspace**. The chat keeps its history and your unsent draft. A line in the transcript names the old and new locations. You can also switch to an available location and choose a project there. <Source file="packages/web/src/lib/WorkspacePicker.svelte" /> <Source file="tests/browser/workspace.spec.ts" />
+Open **Workspace** beside the chat title, choose **No workspace**, then confirm with **Switch workspace**. The chat keeps its history and your unsent draft. A line in the transcript names the old and new locations. You can also switch to an available location and choose a project there. <Source file="packages/web/src/lib/WorkspacePicker.svelte" /> <Source file="tests/browser/workspace.spec.ts" />
 
 **Another project on the same machine.** You can’t change the project name alone in a saved chat. To keep the discussion, switch to **No workspace**, then reopen **Workspace** and select the same machine with the other project. Each confirmation counts as a switch. <Source file="packages/web/src/lib/WorkspacePicker.svelte" /> <Source file="packages/server/test/workspace-locations.test.ts" />
 
@@ -185,7 +185,7 @@ Finish or stop the reply first. If delegated tasks are running or waiting for ap
 
 <DeepDive title="How two tabs avoid switching the same chat twice">
 
-Imagine one tab opening a project on **SSH machine** while another chooses **No workspace**. Both start with the same <Term id="workspace-revision">workspace revision</Term>. App sends that number in `PATCH /api/v1/conversations/:id`, using zero before the first switch. <Source file="packages/web/src/App.svelte" />
+Imagine one tab opening a project on **SSH machine** while another chooses **No workspace**. Both start with the same <Term id="workspace-revision">workspace revision</Term>. App sends that number in `PATCH /api/v1/conversations/:id`, using zero before the first switch. <Source file="packages/web/src/lib/chat-workspace.svelte.ts" />
 
 `switchWorkspace()` checks the revision and whether work is still active inside a commit. When `resolveProject()` requests a directory check, Core releases the transaction, calls `openProject()`, then repeats the checks against the original revision and backend. If the second tab committed first, the delayed switch now gets 409. Even a client that omitted the number gets this second check against the revision Core first read. <Source file="packages/core/src/index.ts" /> <Source file="packages/core/test/runtime.test.ts" />
 

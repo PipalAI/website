@@ -231,7 +231,7 @@ The message index counts all positions in the entry’s model array, including a
 
 Pi Durable’s `Storage.mintId()` contract gives conversations, entries, tasks, and submissions a shared numeric ID space within a store. It allocates fresh IDs in increasing order and above every stored ID after a reopen. Entry scans use ID order. <Source repo="pi" file="packages/durable/README.md" /> <Source repo="pi" file="packages/durable/CHANGELOG.md" />
 
-A request ID answers a different question. Suppose you press Send and the acknowledgment gets lost. The bundled browser gives that send a UUID and can reuse it for the same input. Core looks up that request ID within the conversation. If the stored input matches, the receipt returns the existing submission ID. [The core runtime](/the-core-runtime/) follows that check through admission. <Source file="packages/web/src/App.svelte" /> <Source file="packages/core/src/index.ts" />
+A request ID answers a different question. Suppose you press Send and the acknowledgment gets lost. The bundled browser gives that send a UUID and can reuse it for the same input. Core looks up that request ID within the conversation. If the stored input matches, the receipt returns the existing submission ID. [The core runtime](/the-core-runtime/) follows that check through admission. <Source file="packages/web/src/lib/message-delivery.ts" /> <Source file="packages/core/src/index.ts" />
 
 <Aside>
 
@@ -243,7 +243,7 @@ Pi’s numeric IDs can cross HTTP as decimal strings. The history cursor is a nu
 
 | ID | Form and boundary |
 | --- | --- |
-| Conversation, task, submission | Pi record IDs. Chat lookup parses a positive safe integer from a decimal string. `runId` names the current generation task, `resumableRunId` names the generation available to resume, and `approval.taskId` names a tool task. In the send receipt `{id, requestId}`, `id` names the submission. <Source file="packages/core/src/index.ts" /> <Source file="packages/core/src/view.ts" /> <Source repo="pi" file="packages/durable/README.md" /> |
+| Conversation, task, submission | Pi record IDs. Chat lookup parses a positive safe integer from a decimal string. `runId` names the current generation task, `resumableRunId` names the generation available to resume, and `approval.taskId` names a tool task. In the send receipt, `id` names the submission. <Source file="packages/core/src/index.ts" /> <Source file="packages/core/src/view.ts" /> <Source repo="pi" file="packages/durable/README.md" /> |
 | Entry, message, artifact | A cursor names an entry. `<entryId>.<index>` names a transcript item. Artifact IDs are decimal entry IDs scoped by the conversation’s ownership tree. <Source file="packages/core/src/index.ts" /> <Source file="packages/core/src/view.ts" /> <Source file="packages/core/src/web-artifacts.ts" /> |
 | Request | HTTP message requests accept 1–128 ASCII letters, digits, underscores or hyphens. Chat creation has its own optional UUID key. Pipal’s internal sends use keys such as `delegate:<generation>`, `routine:<routineId>:<scheduledAt>` and `resume:<taskId>`. <Source file="packages/server/src/app.ts" /> <Source file="packages/core/src/workers.ts" /> <Source file="packages/core/src/index.ts" /> <Source file="packages/core/src/workers.ts" /> |
 | Upload | Lowercase UUID from the host’s `randomUUID()`. It names a directory in `uploads/`, which the host looks up by UUID alone. <Source file="packages/server/src/uploads.ts" /> |

@@ -54,7 +54,7 @@ The default host list includes `pipal.delegate`. It supplies `delegate`, `delega
 
 <Callout type="key" title="The child has its own lifetime">
 
-Closing the tab, finishing the parent’s answer, or pressing Stop on the parent response does not cancel its independent children. Cancel the task itself when you no longer need it. <Source file="packages/core/src/workers.ts" />
+**Stop response** ends the parent reply and reports any tasks still active. To stop an assignment, choose **Cancel** on its row. Completed work stays in place and background jobs keep running. <Source file="packages/web/src/lib/status-text.ts" /> <Source file="README.md" />
 
 </Callout>
 
@@ -98,7 +98,7 @@ When children edit a shared project, give them distinct files or independent rea
 
 <Aside>
 
-A task can report `running`, `waiting`, `completed`, `failed`, or `stopped`. `waiting` means its live tools include a saved workspace approval request. <Source file="packages/core/src/workers.ts" />
+A task can report `running`, `waiting`, `stopping`, `completed`, `failed`, or `stopped`. `waiting` means its live tools include a saved workspace approval request. During cancellation the parent shows `stopping` in place of approval controls. <Source file="packages/core/src/workers.ts" /> <Source file="packages/core/src/view.ts" />
 
 </Aside>
 
@@ -124,11 +124,11 @@ The parent snapshot has a `delegations` array with titles, states, approvals, an
 
 <Callout type="try" title="Watch two independent tasks">
 
-With a tool-capable model and delegation enabled, ask Pipal for two independent investigations and a combined answer. Open each task’s transcript to compare its assignment with the parent request. If one is no longer useful, use its **Cancel** button. <Source file="packages/web/src/App.svelte" />
+With a tool-capable model and delegation enabled, ask Pipal for two independent investigations and a combined answer. Open each task’s transcript to compare its assignment with the parent request. If one is no longer useful, use its **Cancel** button. <Source file="packages/web/src/lib/ConversationThread.svelte" />
 
 </Callout>
 
-The button posts to `POST /api/v1/conversations/:id/delegations/:child/cancel`. It manages a child through its parent. Sending a normal message, changing settings, or directly stopping an owned child through the main chat routes returns 409. Workspace approval decisions still go to the child ID and tool task that requested them. <Source file="packages/server/src/app.ts" /> <Source file="packages/core/src/index.ts" />
+The button posts to `POST /api/v1/conversations/:id/delegations/:child/cancel`. It sends the row’s `assignmentId` with the request. If the same child has since started a new assignment, the server returns 409 and leaves that work running. Sending a normal message, changing settings, or directly stopping an owned child through the main chat routes returns 409. Workspace approval decisions still go to the child ID and tool task that requested them. <Source file="packages/server/src/app.ts" /> <Source file="packages/core/src/workers.ts" />
 
 <DeepDive title="Results and downloads remain in the child’s records">
 

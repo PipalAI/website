@@ -52,7 +52,7 @@ You decide on Friday that you want a short project update on Monday morning. You
 
 A <Term id="routine">routine</Term> is a named prompt that Pipal sends to the same chat for you. You can ask, “Every weekday at 9 AM in Asia/Kolkata, summarize the open questions in this chat.” Core tells the model to call `create_routine` with a self-contained prompt. Only after the call succeeds should it confirm the schedule, time zone, and next run. <Source file="packages/core/src/index.ts" />
 
-You can also say “every morning at 9 AM.” When Pipal accepts a message from the web composer, it saves your browser’s time zone as the chat’s default. A zone you name takes precedence. If there’s no default and the zone is unclear, Core tells the model to ask. <Source file="packages/web/src/App.svelte" /> <Source file="packages/core/src/index.ts" />
+You can also say “every morning at 9 AM.” When Pipal accepts an ordinary message from the web composer, it saves your browser’s time zone as the chat’s default. A zone you name takes precedence. If there’s no default and the zone is unclear, Core tells the model to ask. <Source file="packages/web/src/lib/message-delivery.ts" /> <Source file="packages/core/src/index.ts" />
 
 Routine tools are on by default, even without a project workspace. Existing chats receive them on the next accepted message. You can list, edit, pause, resume, or delete this chat’s routines. Delegated children leave scheduling to the parent. <Source file="packages/core/src/index.ts" /> <Source file="packages/core/src/routines.ts" />
 
@@ -62,7 +62,7 @@ The editor previews the next occurrence for a new or changed schedule, so you ca
 
 To schedule text you already have in the composer, choose **Schedule message** from the quick switcher. After the one-off saves, Pipal clears the matching text from the originating chat’s draft, even if you closed the dialog while saving. A draft you have since rewritten stays in place. <Source file="packages/web/src/App.svelte" /> <Source file="packages/web/src/lib/Routines.svelte" />
 
-The sidebar’s **Routines** button lists chats that have routines, including archived chats and routines with no future occurrence. <Source file="packages/web/src/App.svelte" /> <Source file="packages/core/src/routines.ts" />
+The sidebar’s **Routines** button lists chats that have routines, including archived chats and routines with no future occurrence. <Source file="packages/web/src/lib/Sidebar.svelte" /> <Source file="packages/core/src/routines.ts" />
 
 <Callout type="try" title="Check Monday morning in the editor">
 
@@ -89,7 +89,7 @@ The time zone is a name such as `Asia/Kolkata` or `Europe/London`. Names give Pi
 
 </Aside>
 
-Travel can change the default on your next new message. It does not move an existing routine to the new zone: that schedule keeps its own saved zone until you edit it. Retrying an uncertain send keeps the zone captured for that attempt, even after a tab reload. <Source file="packages/core/src/routines.ts" /> <Source file="packages/web/src/App.svelte" />
+Travel can change the default on your next new message. It does not move an existing routine to the new zone: that schedule keeps its own saved zone until you edit it. Retrying an uncertain send keeps the zone captured for that attempt, even after a tab reload. <Source file="packages/core/src/routines.ts" /> <Source file="packages/web/src/lib/message-delivery.ts" />
 
 Suppose you schedule Monday’s report on **This machine**, then change models and [switch the chat to Docker](/three-ways-to-touch-a-project/#switch-locations-in-the-same-chat). Monday’s prompt uses the new model in the original project on **This machine**. Editing the schedule leaves its <Term id="workspace-location">location</Term> alone. To move the work, pause the old routine and create another in the desired workspace. <Source file="packages/core/src/routines.ts" /> <Source file="packages/core/src/index.ts" />
 
@@ -206,7 +206,7 @@ A one-off becomes **Finished** when the scheduler places its prompt or records a
 
 </Callout>
 
-Use **Stop** in the chat to stop a reply that already started. Use **Pause** or delete the routine to change what happens next time. The past prompt stays in the conversation under the name it had at dispatch. <Source file="packages/core/src/index.ts" /> <Source file="packages/core/src/view.ts" />
+Use **Stop response** in the chat to stop a reply that already started. Use **Pause** or delete the routine to change what happens next time. The past prompt stays in the conversation under the name it had at dispatch. <Source file="packages/core/src/index.ts" /> <Source file="packages/core/src/view.ts" />
 
 In the chat’s routine list, **View in chat** leads to the saved answer when there is one, or falls back to the saved prompt. A run shown as **Waiting for approval** has the **Open chat** button instead. <Source file="packages/core/src/routines.ts" /> <Source file="packages/web/src/lib/Routines.svelte" />
 

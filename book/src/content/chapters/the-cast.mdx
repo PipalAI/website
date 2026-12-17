@@ -69,7 +69,7 @@ The browser’s stream opens again with the current view of the chat. [Live stre
 
 </Aside>
 
-If you come back halfway through a reply, the stream can show you what the conversation looks like now. Pipal starts the connection with a snapshot of the recent transcript and the live state. After that, the browser’s stream gets changes to that snapshot. If the chat has older entries, choose **Load earlier messages** to fetch them through a separate request for history. <Source file="packages/server/src/conversation-events.ts" /> <Source file="packages/web/src/App.svelte" />
+If you come back halfway through a reply, the stream can show you what the conversation looks like now. Pipal starts the connection with a snapshot of the recent transcript and the live state. After that, the browser’s stream gets changes to that snapshot. If the chat has older entries, choose **Load earlier messages** to fetch them through a separate request for history. <Source file="packages/server/src/conversation-events.ts" /> <Source file="packages/web/src/lib/ConversationThread.svelte" />
 
 **Look behind the route.** Pipal core decides whether it can take your message. Pi Durable, the <Term id="harness">agent harness</Term>, keeps track of the work to answer it, including model requests and tool calls. Pi AI handles the calls to the selected model. Keeping the work in the harness lets the browser come and go while the host carries on. [What Pi gives you](/what-pi-gives-you/) goes into the handoff. <Source file="packages/core/src/index.ts" />
 

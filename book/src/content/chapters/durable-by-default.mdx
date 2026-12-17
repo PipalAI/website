@@ -116,7 +116,7 @@ The match includes message text, upload IDs in order, and inline text files in o
 
 <Aside>
 
-The chat’s **Stop** button asks the host to abort a run. The host can stay up and serve the rest of your chats. <Source file="packages/server/src/app.ts" /> <Source file="packages/core/src/index.ts" />
+The chat’s **Stop response** button asks the host to abort a run. The host can stay up and serve the rest of your chats. <Source file="packages/server/src/app.ts" /> <Source file="packages/core/src/index.ts" />
 
 </Aside>
 
@@ -156,6 +156,7 @@ These are the settings Pipal passes to `Harness.open`.
 
 ```ts title="packages/core/src/index.ts" source
 settings: {
+  steeringMode: 'all', afterFailedRun: 'withdraw',
   extensions: [],
   stream: { timeoutMs: Math.min(runTimeoutMs, 90_000), maxRetries: 0 },
   retry: {

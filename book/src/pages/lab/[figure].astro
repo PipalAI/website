@@ -15,7 +15,7 @@ const { slug, title, description } = Astro.props as Props;
 const { Walkthrough, Explorer, FileTree, Anatomy, Compare, Quiz, StreamPlayer } = interactive;
 const evidence: Record<Props['slug'], (Citation & { label: string })[]> = {
   walkthrough: [
-    { file: 'packages/web/src/App.svelte', label: 'Send from the composer' },
+    { file: 'packages/web/src/lib/message-delivery.ts', label: 'Send from the composer' },
     { file: 'packages/server/src/app.ts', label: 'Post the message and return the receipt' },
     { file: 'packages/core/src/index.ts', label: 'Admit the submission' },
   ],

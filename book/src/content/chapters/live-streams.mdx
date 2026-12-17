@@ -91,9 +91,9 @@ export const reconnect = {
   ],
   steps: [
     { from: 'http', to: 'tab', kind: 'event', label: 'delta', title: 'The tab is watching a reply', body: 'The browser has a snapshot and has applied edits on top of it.' },
-    { from: 'tab', to: 'tab', kind: 'self', label: 'error', title: 'The connection breaks', body: '`onerror` resets the replica. The last rendered view can stay on screen while the workspace reconnects.' },
+    { from: 'tab', to: 'tab', kind: 'self', label: 'error', title: 'The connection breaks', body: '`onerror` closes the source. The last rendered view can stay on screen while the workspace reconnects.' },
     { from: 'core', to: 'core', kind: 'self', label: 'Release watch', title: 'Core can release the old watch', body: 'Pi can keep producing text or waiting for tools while the browser is disconnected.' },
-    { from: 'tab', to: 'http', label: 'GET events', title: 'EventSource retries', body: 'For a retryable drop, `EventSource` chooses when to retry the same URL. The request needs no position in the old stream.' },
+    { from: 'tab', to: 'http', label: 'GET events', title: 'The watcher reconnects', body: 'The watcher opens a new `EventSource` at the same URL. The request needs no position in the old stream.' },
     { from: 'http', to: 'core', label: 'watch()', title: 'Hono opens a new watch', body: 'The route asks for the first value before starting the event stream.' },
     { from: 'core', to: 'http', kind: 'reply', label: 'Current view', title: 'Core assembles today’s view of the run', body: 'The snapshot contains the latest window of committed entries and the current partial reply, if one is in progress.' },
     { from: 'http', to: 'tab', kind: 'event', label: 'snapshot', title: 'The tab gets a new starting point', body: 'The full snapshot supplies all the fields needed to replace the live view. The replica starts its revision count at zero.' },
@@ -214,7 +214,7 @@ The replica checks both workspace fields when present. It accepts `local`, `ssh`
   <Walkthrough id="reconnect" title="Picking up a running chat" {...reconnect} />
 </Figure>
 
-A network drop ends the old watch while the run can keep going. On a retryable stream error, `EventSource` handles the retry and the browser clears its replica. The next connection opens the same URL and receives a new snapshot. It can show the partial reply farther along, or a committed answer if the run finished during the gap. <Source file="packages/web/src/lib/watch-conversation.ts" /> <Source file="packages/server/test/app.test.ts" />
+A network drop ends the old watch while the run can keep going. On a stream error, the watcher closes the old `EventSource` and creates a fresh replica for the next connection. The next connection opens the same URL and receives a new snapshot. It can show the partial reply farther along, or a committed answer if the run finished during the gap. <Source file="packages/web/src/lib/watch-conversation.ts" /> <Source file="packages/server/test/app.test.ts" />
 
 <Callout type="key" title="Every stream has its own starting point">
 
@@ -228,7 +228,7 @@ The browser starts a 45-second silence timer when it opens the stream. A snapsho
 
 <Callout type="gotcha">
 
-A missing or expired session can give the events request a 401 before the stream opens. The browser’s stream error handler sees a closed `EventSource` and schedules a retry. On the main chat, the workspace also fetches `/api/v1/agent` to check access. A 401 on that fetch locks the workspace, clears the selected chat and drafts, and cancels its pending retry. <Source file="packages/server/src/request-guards.ts" /> <Source file="packages/web/src/App.svelte" />
+A missing or expired session can give the events request a 401 before the stream opens. The watcher closes the source and retries. If recovery lasts 750 milliseconds, the workspace fetches `/api/v1/agent` to check access. A 401 on that fetch locks the workspace, clears the selected chat and drafts, and cancels its pending retry. <Source file="packages/server/src/request-guards.ts" /> <Source file="packages/web/src/lib/watch-conversation.ts" /> <Source file="packages/web/src/App.svelte" />
 
 </Callout>
 
@@ -236,9 +236,9 @@ A missing or expired session can give the events request a 401 before the stream
 
 A server error inside the stream loop, such as a serialization failure, can send `event: resync` with `data: {"version":1}` before closing. A request abort, session ending, or host shutdown closes the watch. <Source file="packages/server/src/conversation-events.ts" /> <Source file="tests/sse-delta.test.ts" />
 
-Pipal closes the source and schedules a fresh connection in 3 seconds after an in-band `resync`, invalid edits or a revision gap, a 45-second silence timeout, or an error that leaves `EventSource` closed. For retryable errors on the existing source, the browser handles retry timing while Pipal’s silence timer stays active. A visibility change can also replace a pending retry. <Source file="packages/web/src/lib/watch-conversation.ts" /> <Source file="tests/sse-delta.test.ts" />
+The watcher replaces the connection on a stream error, `resync`, invalid delta, revision gap or 45 seconds of silence. The first retry is immediate. If another failure follows in less than 15 seconds, the watcher waits 3 seconds. A fresh snapshot ends recovery. If recovery lasts 750 milliseconds, the workspace shows **Reconnecting**. <Source file="packages/web/src/lib/watch-conversation.ts" /> <Source file="packages/core/src/contracts.ts" />
 
-A malformed full snapshot or a recognized version number other than 1 takes the incompatible path. The client stops watching, removes its visibility listener, and shows “Reload to use this server version.” in the main workspace. When the access check instead yields a 401, locking the workspace stops its watch and returns to the sign-in screen. <Source file="packages/web/src/lib/watch-conversation.ts" /> <Source file="packages/web/src/App.svelte" />
+A malformed full snapshot or a recognized version number other than 1 takes the incompatible path. The client stops watching, removes its visibility listener, and shows “Reload to use this server version.” in the main workspace. When the access check instead yields a 401, locking the workspace stops its watch and returns to the sign-in screen. <Source file="packages/web/src/lib/watch-conversation.ts" /> <Source file="packages/web/src/lib/chat-workspace.svelte.ts" />
 
 </DeepDive>
 
@@ -254,11 +254,11 @@ The stream’s window starts with up to 24 saved entries. As new entries arrive,
 
 If the window has earlier history, its `before` field points to the entry immediately before it. This <Term id="history-cursor">history cursor</Term> goes in `GET /api/v1/conversations/:id/history?before=<entryId>`. The server reads at or below that ID and returns the page oldest first. Core rejects a cursor unless it is a positive safe integer. The new `before`, if present, leads to the next page back. Meanwhile the stream can keep adding fresh messages at the other end. <Source repo="pi" file="packages/durable/README.md" /> <Source file="packages/core/src/index.ts" />
 
-If you’re reading earlier messages when the live window moves, the main transcript can hold onto the messages that fall out. It also does this once you’ve requested an older page, including while the request is in flight. `Transcript` retains displaced messages when the cursor moves and the windows still share message IDs. If a new window shares no IDs with the previous nonempty one, there may be a gap. The browser drops the old pages and lets you page back from the new window. <Source file="packages/web/src/lib/transcript.svelte.ts" /> <Source file="packages/web/src/App.svelte" />
+If you’re reading earlier messages when the live window moves, the main transcript can hold onto the messages that fall out. It also does this once you’ve requested an older page, including while the request is in flight. `Transcript` retains displaced messages when the cursor moves and the windows still share message IDs. If a new window shares no IDs with the previous nonempty one, there may be a gap. The browser drops the old pages and lets you page back from the new window. <Source file="packages/web/src/lib/transcript.svelte.ts" /> <Source file="packages/web/src/lib/ConversationThread.svelte" />
 
 <DeepDive title="Why loading older messages can race with an incoming update">
 
-Core asks Pi for up to 25 entries, then projects up to 24 in chronological order. The extra entry, when present, becomes the next inclusive `before` cursor. The browser starts retaining displaced messages before the request leaves. When the page arrives, the workspace checks that the selection has not been reset, then `prepend()` checks that it still has a history page for the requested cursor. It filters page messages by ID against the entire loaded transcript before adding them at the top. The browser test holds an older page in flight while the live window advances and checks that the user messages appear in order. <Source file="packages/core/src/index.ts" /> <Source file="packages/web/src/lib/transcript.svelte.ts" /> <Source file="packages/web/src/App.svelte" /> <Source file="tests/browser/chat.spec.ts" />
+Core asks Pi for up to 25 entries, then projects up to 24 in chronological order. The extra entry, when present, becomes the next inclusive `before` cursor. The browser starts retaining displaced messages before the request leaves. When the page arrives, the workspace checks that the selection has not been reset, then `prepend()` checks that it still has a history page for the requested cursor. It filters page messages by ID against the entire loaded transcript before adding them at the top. The browser test holds an older page in flight while the live window advances and checks that the user messages appear in order. <Source file="packages/core/src/index.ts" /> <Source file="packages/web/src/lib/transcript.svelte.ts" /> <Source file="packages/web/src/lib/ConversationThread.svelte" /> <Source file="tests/browser/chat.spec.ts" />
 
 </DeepDive>
 

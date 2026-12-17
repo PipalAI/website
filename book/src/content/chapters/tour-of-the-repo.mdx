@@ -36,7 +36,7 @@ export const checkout = [
     {name: 'web/', layer: 'browser', note: 'Svelte browser client', children: [
       {name: 'src/', open: true, children: [
         {name: 'main.ts', note: 'Mounts the app'},
-        {name: 'App.svelte', note: 'The chat workspace', body: 'This is where a send starts and where the selected chat’s view arrives from its event stream.'},
+        {name: 'App.svelte', note: 'Layout and dialogs', body: 'App creates ChatWorkspace. Follow send() and #select() in lib/chat-workspace.svelte.ts.'},
         {name: 'extensions/', note: 'Bundled UI extensions', children: [
           {name: 'prompt-starters/', kind: 'dir', note: 'Editable prompts'},
           {name: 'shade/', kind: 'dir', note: 'New chat panel, palettes and Markdown notebook'}
@@ -99,7 +99,7 @@ Say you want to change what happens when you press Send. You could start by sear
   <FileTree id="repo-tree" title="Inside the checkout" root={checkout} />
 </Figure>
 
-Open `packages/web/src/App.svelte` if the thing you’re looking for is on the page. The browser starts from `main.ts`, which mounts that component. Inside `App.svelte`, you can follow a send from the draft through the request. Look for `select()` in the same file to see how the client watches a chat and applies its updates. Smaller pieces, such as the model picker, live in `src/lib/`. Open `DeveloperWorkspace.svelte` there for the Workspace tab in Settings. <Source file="packages/web/src/App.svelte" /> <Source file="packages/web/src/lib/DeveloperWorkspace.svelte" />
+Start at `packages/web/src/main.ts`, which mounts `App.svelte`. App opens dialogs and connects the sidebar, thread and composer. To follow a send, open `lib/chat-workspace.svelte.ts`. Its `send()` method hands the HTTP requests to `message-delivery.ts`. Its `#select()` method starts the watch for the chat you opened. <Source file="packages/web/src/App.svelte" /> <Source file="packages/web/src/lib/chat-workspace.svelte.ts" />
 
 Open `packages/server/src/main.ts` if the question is what Pipal starts with. It reads the settings and instructions, sets up the available tools, and gives the runtime to Hono. Move to `app.ts` to see what the browser can ask the server to do. For project tools, follow `loadWorkspaceLocations()` to see how the host opens a <Term id="workspace-location">location</Term> and routes a call. For **Docker**, follow command execution into `project-shell.ts`. <Source file="packages/server/src/main.ts" /> <Source file="packages/server/src/workspace-locations.ts" />
 
@@ -119,13 +119,13 @@ Two files at the root are worth keeping open as you read. `pnpm-workspace.yaml` 
   <Explorer id="repo-interfaces" title="How the packages meet" {...interfaces} start="server" />
 </Figure>
 
-Press Send and the browser posts the message as JSON, a text format for the fields it sends. Hono reads that request and calls `runtime.submit()`. The response is a receipt with HTTP 202. The browser gets the conversation and reply on a separate <Term id="event-stream">event stream</Term>, which it watches as long as the chat is selected. <Source file="packages/server/src/app.ts" /> <Source file="packages/web/src/App.svelte" />
+Press Send and the browser posts the message as JSON, a text format for the fields it sends. Hono reads that request and calls `runtime.submit()`. The response is a receipt with HTTP 202. The browser gets the conversation and reply on a separate <Term id="event-stream">event stream</Term>, which it watches as long as the chat is selected. <Source file="packages/server/src/app.ts" /> <Source file="packages/web/src/lib/chat-workspace.svelte.ts" />
 
-The first Send from a new draft takes an extra step. The browser posts the draft settings to `/api/v1/conversations`. Core creates the chat and saves its initial location and any project binding. The browser starts watching the chat if it’s still selected, and posts the message to `/api/v1/conversations/:id/messages`. [Follow one message](/follow-one-message/) traces both requests and the saved reply. <Source file="packages/web/src/App.svelte" /> <Source file="packages/core/src/index.ts" />
+The first Send from a new draft takes an extra step. The browser posts the draft settings to `/api/v1/conversations`. Core creates the chat and saves its initial location and any project binding. The browser starts watching the chat if it’s still selected, and posts the message to `/api/v1/conversations/:id/messages`. [Follow one message](/follow-one-message/) traces both requests and the saved reply. <Source file="packages/web/src/lib/message-delivery.ts" /> <Source file="packages/core/src/index.ts" />
 
 Both ends need to agree on what a conversation update looks like. That agreement is the <Term id="contract">contract</Term>. Look in `packages/core/src/contracts.ts` for the shared TypeScript types, limits, and helpers. For example, sharing the message length limit lets the browser check what you typed against the same number core enforces. <Source file="packages/core/src/contracts.ts" />
 
-Say you change the message limit. Sharing the number lets the browser give you immediate feedback. Core still checks the request when it arrives. A direct API caller can skip the browser check, and attached text files count toward the same limit in both places. <Source file="packages/web/src/App.svelte" /> <Source file="packages/core/src/index.ts" />
+Say you change the message limit. Sharing the number lets the browser give you immediate feedback. Core still checks the request when it arrives. A direct API caller can skip the browser check, and attached text files count toward the same limit in both places. <Source file="packages/web/src/lib/Composer.svelte" /> <Source file="packages/core/src/index.ts" />
 
 <Callout type="key" title="Follow the handoff">
 
@@ -141,18 +141,18 @@ For a browser feature, start at the page. For a request, start at the route. For
 const chat = api.basePath('/conversations/:id');
 // …
 chat.post('/messages', async c => {
-  const { text, requestId, attachmentIds, textFiles, timezone, workspaceRevision }
+  const { text, requestId, attachmentIds, textFiles, timezone, workspaceRevision, steerId }
     = await body(c, message);
   const files = attachmentIds?.length
     ? { ids: attachmentIds, prepare: (vision: boolean) => uploads.prepare(attachmentIds, vision) }
     : undefined;
   return c.json(await runtime.submit(
     c.req.param('id'), text, requestId, files, textFiles, timezone?.trim(),
-    workspaceRevision), 202);
+    workspaceRevision, steerId), 202);
 });
 ```
 
-The browser’s `apiPath()` prefixes routes with the build’s base URL and `api/v1/`. `App.svelte` imports types and executable helpers from `@pipal/core/contracts`. `ChatGPTLogin.svelte` imports a separate helper to parse the sign-in redirect. The runtime stays in the server process. <Source file="packages/web/src/lib/api.ts" /> <Source file="packages/web/src/App.svelte" /> <Source file="packages/web/src/lib/ChatGPTLogin.svelte" />
+The browser’s `apiPath()` prefixes routes with the build’s base URL and `api/v1/`. `Composer.svelte` imports the message limit and formatting helper from `@pipal/core/contracts`. `ChatGPTLogin.svelte` imports a separate helper to parse the sign-in redirect. The runtime stays in the server process. <Source file="packages/web/src/lib/api.ts" /> <Source file="packages/web/src/lib/Composer.svelte" /> <Source file="packages/web/src/lib/ChatGPTLogin.svelte" />
 
 </DeepDive>
 

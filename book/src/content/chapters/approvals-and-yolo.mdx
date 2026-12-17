@@ -122,13 +122,13 @@ Choose **Approve** and Pipal wakes the call to check the decision against the cu
 
 <Callout type="key" title="The reply keeps its remaining time">
 
-A workspace approval wait has no expiration of its own. The reply stays busy in this chat, and its deadline pauses. A waiting top-level reply leaves room for another chat under the host’s admission limit. **Stop** ends the waiting reply. <Source file="packages/core/src/index.ts" /> <Source file="packages/core/test/runtime.test.ts" />
+A workspace approval wait has no expiration of its own. The reply stays busy in this chat, and its deadline pauses. A waiting top-level reply leaves room for another chat under the host’s admission limit. **Stop response** ends the waiting reply. <Source file="packages/core/src/index.ts" /> <Source file="packages/core/test/runtime.test.ts" />
 
 </Callout>
 
 If you shut Pipal down while the card is on screen, the wait is already saved. If the same workspace is available after restart, you can decide from the same card. The time Pipal was down counts as time spent waiting. [The core runtime](/the-core-runtime/) explains how the rest of a reply’s deadline works. <Source file="packages/core/test/runtime.test.ts" />
 
-The browser refreshes the sidebar’s **Needs approval** markers while the page is visible and the sidebar can be seen. It uses `GET /api/v1/conversations/awaiting-approval`. When a [delegated specialist](/delegation/) asks, look in the parent chat for its card. The decision still belongs to the conversation that made the call. <Source file="packages/web/src/App.svelte" /> <Source file="tests/browser/workspace.spec.ts" />
+The browser refreshes the sidebar’s **Needs approval** markers while the page is visible and the sidebar can be seen. It uses `GET /api/v1/conversations/awaiting-approval`. When a [delegated specialist](/delegation/) asks, look in the parent chat for its card. The decision still belongs to the conversation that made the call. <Source file="packages/web/src/lib/Sidebar.svelte" /> <Source file="tests/browser/workspace.spec.ts" />
 
 <Figure caption="An example of the approval object inside a live tool entry. The browser sends the task ID and park back with your decision.">
   <Anatomy id="approval-request" title="Illustration of one approval in a snapshot" lang="json" parts={requestParts} />
@@ -209,7 +209,7 @@ return tool.execute(args, api, withContextValue<ToolTime>(workspaceToolTime,
 
 When you want Pipal to work through several commands and edits without pausing at each one, open **Runtime → Workspace approvals** and choose **YOLO in this chat**. <Term id="yolo">YOLO</Term> is advance approval for eligible calls in that chat’s current workspace. The composer shows a **YOLO** badge while the grant applies. You can choose the setting while creating a chat or change it between replies. On **This machine**, Bash still runs as the Pipal service user and can read that account’s files, including chats and the saved model login. <Source file="packages/web/src/lib/RuntimePicker.svelte" /> <Source file="packages/web/src/lib/DeveloperWorkspace.svelte" />
 
-To start future workspace chats this way, open **Settings → Workspace**, select **Start new chats in YOLO mode**, and save. The setting starts off. You can still choose **Ask before edits and commands** for an individual draft. The browser remembers your explicit choice across a reload and when you use a slash command such as `/model`. If the first create reply was lost and retry finds a chat with YOLO enabled, the browser switches it back to Ask before sending an Ask-mode draft. <Source file="packages/web/src/App.svelte" /> <Source file="tests/browser/workspace.spec.ts" />
+To start future workspace chats this way, open **Settings → Workspace**, select **Start new chats in YOLO mode**, and save. The setting starts off. You can still choose **Ask before edits and commands** for an individual draft. The browser remembers your explicit choice across a reload and when you use a slash command such as `/model`. If the first create reply was lost and retry finds a chat with YOLO enabled, the browser switches it back to Ask before sending an Ask-mode draft. <Source file="packages/web/src/lib/chat-runtime.svelte.ts" /> <Source file="tests/browser/workspace.spec.ts" />
 
 <Aside>
 
@@ -217,11 +217,11 @@ To start future workspace chats this way, open **Settings → Workspace**, selec
 
 </Aside>
 
-[Switch locations](/three-ways-to-touch-a-project/#switch-locations-in-the-same-chat) and Core clears the grant. Switching back leaves YOLO off, even with the new-chat default on. The browser sends the <Term id="workspace-revision">workspace revision</Term> with a YOLO change so a stale tab gets 409 instead of approving work somewhere else. <Source file="packages/web/src/App.svelte" /> <Source file="packages/core/src/index.ts" />
+[Switch locations](/three-ways-to-touch-a-project/#switch-locations-in-the-same-chat) and Core clears the grant. Switching back leaves YOLO off, even with the new-chat default on. The browser sends the <Term id="workspace-revision">workspace revision</Term> with a YOLO change so a stale tab gets 409 instead of approving work somewhere else. <Source file="packages/web/src/lib/chat-workspace.svelte.ts" /> <Source file="packages/core/src/index.ts" />
 
 A new delegated child can inherit a matching grant. Automatic approval requires the parent and child to agree on the workspace revision and the grant, and that grant must match the current binding. Enabling YOLO later leaves the child’s saved grant alone. <Source file="packages/core/src/index.ts" />
 
-Runtime locks model, thinking and approval changes during an active reply. Let it finish or press **Stop** before changing those settings. Workspace approval controls also depend on an available workspace. Stopping the parent response leaves delegated tasks running; use their **Cancel** controls to stop them. <Source file="packages/web/src/App.svelte" /> <Source file="packages/web/src/lib/RuntimePicker.svelte" />
+Runtime locks model, thinking and approval changes during an active reply. Let it finish or press **Stop response** before changing those settings. Workspace approval controls also depend on an available workspace. Stopping the parent response leaves delegated tasks running; use their **Cancel** controls to stop them. <Source file="packages/web/src/lib/chat-workspace.svelte.ts" /> <Source file="packages/web/src/lib/RuntimePicker.svelte" />
 
 <Callout type="try" title="Find the setting in an idle chat">
 

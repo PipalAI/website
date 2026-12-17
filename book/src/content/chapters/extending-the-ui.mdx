@@ -44,7 +44,7 @@ export const install = {
     { from: 'hono', to: 'tab', kind: 'reply', label: 'Built files', title: 'Hono serves the new build',
       body: 'Hono serves the generated page and assets from the build directory.' },
     { from: 'tab', to: 'tab', kind: 'self', label: 'Filter', title: 'The page restores its browser preferences',
-      body: 'The head script removes disabled extensions’ palette entries and stylesheet links. App uses the same list to skip module imports.' },
+      body: 'The head script removes disabled extensions’ palette entries and stylesheet links. The extension loader uses the same list to skip module imports.' },
     { from: 'tab', to: 'tab', kind: 'self', label: 'Register', title: 'The registry accepts the module’s contributions',
       body: 'The browser starts enabled imports together. Once they settle, the loader validates their contributions in ID order.' }
   ]
@@ -100,7 +100,7 @@ If the workspace already does what you want, a theme can change how it looks. Fo
 
 The slots follow the parts of the screen you already know. `sidebar` goes above the navigation footer, `headerActions` goes before Appearance, and `newConversation` goes in the welcome area above the composer. On a phone, opening the keyboard reduces the room above the composer. The welcome region scrolls with its end next to the input, so put the extension’s most important control last. <Source file="packages/web/src/App.svelte" /> <Source file="docs/customization.md" />
 
-`appearance` puts content inside the Appearance picker, and `composerActions` sits in the toolbar beside Runtime. <Source file="packages/web/src/lib/AppearancePicker.svelte" /> <Source file="packages/web/src/App.svelte" />
+`appearance` puts content inside the Appearance picker, and `composerActions` sits in the toolbar beside Runtime. <Source file="packages/web/src/lib/AppearancePicker.svelte" /> <Source file="packages/web/src/lib/Composer.svelte" />
 
 <Aside>
 
@@ -137,7 +137,7 @@ In a new chat with **Starters** enabled, type a few words, pick a starter from i
 
 Suppose two modules both claim `/checklist`. The first valid one in ID order gets the name. The second module fails as a unit, including any valid slot it also offered. Names are committed only after every command in the module passes validation, so a broken module claims none. Built-in slash names are reserved before any imports register. An import or validation failure appears under **Browser extension errors** in **Settings → Extensions**. The registry test makes this concrete. One module lists an available name and then collides with a built-in name. A later valid module still gets the first name. <Source file="packages/web/src/App.svelte" /> <Source file="packages/web/src/lib/load-ui-extensions.ts" /> <Source file="packages/web/src/lib/Settings.svelte" /> <Source file="packages/web/test/load-ui-extensions.test.ts" />
 
-Once a command is registered, a throwing availability check hides that command and logs the error. If a search hook fails, App logs the error and omits that hook’s results. App’s `setDraft()` also checks that the chat has stayed the same and the draft is still editable. If an asynchronous command finishes after you switch chats, its old context can’t use that function to write into the new draft. <Source file="packages/web/src/lib/ui-extensions.ts" /> <Source file="packages/web/src/App.svelte" />
+Once a command is registered, a throwing availability check hides that command and logs the error. If a search hook fails, `workspace-extensions.svelte.ts` logs the error and omits that hook’s results. App’s `setDraft()` also checks that the chat has stayed the same and the draft is still editable. If an asynchronous command finishes after you switch chats, its old context can’t use that function to write into the new draft. <Source file="packages/web/src/lib/ui-extensions.ts" /> <Source file="packages/web/src/App.svelte" /> <Source file="packages/web/src/lib/workspace-extensions.svelte.ts" />
 
 </DeepDive>
 
@@ -167,7 +167,7 @@ Signed-in browsers on the same Pipal instance share one notebook. Shade’s [hos
 
 <DeepDive title="How Shade knows whether to show Notes">
 
-When a registered module sets `usesHostExtensions: true`, `App.svelte` requests the list of available extensions with `GET /api/v1/extensions` after sign-in. It shares the list through `context.hostExtensions`. Opening **Enabled features** asks for a fresh list. A failed refresh leaves the last successful list in place. <Source file="packages/web/src/App.svelte" /> <Source file="packages/web/src/extensions/shade/Home.svelte" />
+When a registered module sets `usesHostExtensions: true`, `createExtensions()` in `workspace-extensions.svelte.ts` requests the list of available extensions with `GET /api/v1/extensions` after sign-in. It shares the list through `context.hostExtensions`. Opening **Enabled features** asks for a fresh list. A failed refresh leaves the last successful list in place. <Source file="packages/web/src/lib/workspace-extensions.svelte.ts" /> <Source file="packages/web/src/extensions/shade/Home.svelte" />
 
 The server enables Shade’s notebook by default. If you put `"shade"` in `extensions.disabled` or leave it out of a strict `extensions.enabled` list, the browser can still draw the welcome panel and apply themes. The Notes button, `/notes`, `/new-note` and title search all depend on `notesAvailable()`. It looks for `shade` in `context.hostExtensions`. <Source file="packages/server/src/config.ts" /> <Source file="packages/web/src/extensions/shade/HeaderActions.svelte" /> <Source file="packages/web/src/extensions/shade/notes/commands.ts" />
 
@@ -194,6 +194,8 @@ The installer copies every regular file in the Git tree, including files the bro
 
 <Callout type="key" title="Installation grants page access">
 
+Open **Settings → Extensions** to see the installed names and descriptions. The warning there explains why trust matters. Disabling an extension leaves any messages it sent or settings it changed in place. <Source file="packages/web/src/lib/Settings.svelte" /> <Source file="packages/web/src/lib/load-ui-extensions.ts" />
+
 A UI extension runs in the workspace page. It can read the page and make API requests using your signed-in session. The browser sends the HttpOnly session cookie on matching requests and keeps its value out of page scripts. Protected routes still require a valid session. The module can run as soon as it imports, before registration checks and before sign-in. <Source file="packages/web/src/App.svelte" /> <Source file="packages/server/src/app.ts" />
 
 Review the code you enable, including imports and stylesheet references. The installer pins the copied tree, while the build resolves what the files reference. That can put additional files readable by the build account into the public bundle. Server tools have their own configuration and loader. Copying a host module with the UI tree leaves that configuration untouched. <Source file="packages/web/vite.config.ts" /> <Source file="tests/ui-extension-install.test.ts" />
@@ -216,7 +218,7 @@ The tree goes into a staging directory first. The installer publishes it at `<id
 
 ## Your browser can skip an installed extension
 
-In **Settings → Extensions**, uncheck an ID under **Browser extensions** and choose **Reload to apply**. Turning off an extension writes `1` to the local storage key `pipal.disabledExtension:<base>:<id>`. Turning it back on removes the key. The base path lets two deployments on the same origin have separate switches. The next page load applies the preference to imports and palette choices. <Source file="packages/web/src/lib/Settings.svelte" /> <Source file="packages/web/src/lib/extension-preferences.ts" />
+In **Settings → Extensions**, uncheck an extension under **Browser extensions** and choose **Reload to apply**. Turning off an extension writes `1` to the local storage key `pipal.disabledExtension:<base>:<id>`. Turning it back on removes the key. The base path lets two deployments on the same origin have separate switches. The next page load applies the preference to imports and palette choices. <Source file="packages/web/src/lib/Settings.svelte" /> <Source file="packages/web/src/lib/extension-preferences.ts" />
 
 <Callout type="gotcha" title="Removing it from the build takes a rebuild">
 
@@ -248,9 +250,11 @@ In **System** mode, the browser follows the device’s light or dark preference 
 
 <DeepDive title="A single page-load decision applies to CSS and JavaScript">
 
+For an installed extension, Vite copies `displayName` and `description` from its `package.json` into page metadata when available. Settings can then describe a disabled extension without importing its code. <Source file="packages/web/vite.config.ts" /> <Source file="packages/web/src/lib/load-ui-extensions.ts" />
+
 The plugin generates one stylesheet per extension that supplies palettes. It requires lowercase kebab-case filenames and rejects duplicate IDs within a scheme at build time, even when a browser would disable one of the owners. It uses an opening `Theme:` comment for the display label when present. A `/* Preferred theme */` line marks a default candidate. The plugin lists Git installs before bundled extensions. If the saved choice is missing or invalid, `appearance-init.js` picks the first preferred palette for that scheme from the enabled extensions. If none qualifies, it removes `data-palette` and the workspace uses its base colors. <Source file="packages/web/vite.config.ts" /> <Source file="packages/web/src/appearance-init.js" />
 
-The generated page starts with the extension stylesheets disabled. The initializer reads the stored switches, removes palette metadata and stylesheet tags for disabled IDs, enables the other extension stylesheets, and records the disabled IDs on the document root. `App.svelte` reads that list before it calls the module loader. Palette filtering depends on the saved switches, so a module that fails JavaScript registration can still have a palette in the picker. The picker reads the surviving metadata through `palettesFor()` and listens for appearance updates through the store in `appearance.ts`. <Source file="packages/web/vite.config.ts" /> <Source file="packages/web/src/appearance-init.js" /> <Source file="packages/web/src/App.svelte" /> <Source file="packages/web/src/lib/load-ui-extensions.ts" /> <Source file="packages/web/src/lib/appearance.ts" />
+The generated page starts with the extension stylesheets disabled. The initializer reads the stored switches, removes palette metadata and stylesheet tags for disabled IDs, enables the other extension stylesheets, and records the disabled IDs on the document root. `createExtensions()` reads that list before it calls the module loader. Palette filtering depends on the saved switches, so a module that fails JavaScript registration can still have a palette in the picker. The picker reads the surviving metadata through `palettesFor()` and listens for appearance updates through the store in `appearance.ts`. <Source file="packages/web/vite.config.ts" /> <Source file="packages/web/src/appearance-init.js" /> <Source file="packages/web/src/lib/workspace-extensions.svelte.ts" /> <Source file="packages/web/src/lib/load-ui-extensions.ts" /> <Source file="packages/web/src/lib/appearance.ts" />
 
 </DeepDive>
 

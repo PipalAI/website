@@ -26,7 +26,7 @@ export const ownership = [
       pipal: 'Execution checks for cancellation and workspace approval, host diagnostics, and project routing. [Tools and extensions](/tools-and-extensions/)' } },
   { label: 'Public web access', tags: ['pi', 'pipal'],
     cells: { pi: 'A hook can change a provider request, and extensions can supply model-callable tools.',
-      pipal: 'An opt-in hook adds hosted search to eligible provider requests. Separate host tools can search with Exa and read a public page through Jina Reader.' } },
+      pipal: 'A default hook adds hosted search to eligible provider requests. Separate host tools can fall back to Exa and read a public page through Jina Reader.' } },
   { label: 'MCP tools', tags: ['pi', 'pipal'],
     cells: { pi: 'Pi MCP exchanges protocol messages with a tool server and converts its replies into model content.',
       pipal: 'The host discovers selected servers at startup, registers their tools and enforces host grants. [Connecting tools with MCP](/mcp-tools/)' } },
@@ -157,11 +157,11 @@ A <Term id="hook">hook</Term> can also change how generation works. Pi supplies 
 
 </Aside>
 
-The shared agent receives enabled host capabilities. Hosted search and `pipal.public-web` are defaults. Its instructions say to read known URLs directly and use search to discover sources. Either web route can work while Docker shell and file operations stay offline. <Source file="agents/chat.md" /> <Source file="packages/server/src/config.ts" />
+The shared agent receives enabled host capabilities. Hosted search and `pipal.public-web` are defaults. Its instructions say to prefer the provider’s own tools for searching and opening pages. Either web route can work while Docker shell and file operations stay offline. <Source file="agents/chat.md" /> <Source file="packages/server/src/config.ts" />
 
 <DeepDive title="Which tools get wrapped when the registry is built">
 
-When `pipal.public-web` is enabled, `main.ts` adds `publicWebExtension` to the host’s list. The agent can use Exa search even when its model also offers hosted search. The host wrapper still checks whether the calling child has been cancelled. <Source file="packages/server/src/main.ts" /> <Source file="packages/core/src/index.ts" />
+When `pipal.public-web` is enabled, `main.ts` adds `publicWebExtension` to the host’s list. When the request uses hosted search, Pipal removes Exa’s search declaration. It keeps the page reader available as a last resort. The host wrapper still checks whether the calling child has been cancelled. <Source file="packages/core/src/hosted-search.ts" /> <Source file="packages/core/src/index.ts" />
 
 The loop over configured extensions copies each tool registration and wraps `execute`. It reads `pipal.chat` and rejects a child marked as stopping. For workspace tools, Core resolves the pinned location and checks its binding and supported tool names. Only `read` and local job inspection (`background_jobs`) skip the approval gate. The host’s `route()` checks the binding again when dispatching. <Source file="packages/core/src/index.ts" /> <Source file="packages/server/src/workspace-locations.ts" />
 

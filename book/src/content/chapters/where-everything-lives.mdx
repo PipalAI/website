@@ -135,7 +135,7 @@ With a [Telegram bot](/telegram/), the host opens an HTTPS connection to fetch p
 
 The package script starts `packages/server/src/start.mjs`, which imports `main.ts` in the same process. The config loader resolves the default instruction and data paths from the config file’s directory. It defaults the listener to `127.0.0.1:8080`. <Source file="package.json" /> <Source file="packages/server/src/start.mjs" /> <Source file="packages/server/src/config.ts" />
 
-Hono serves the static build and calls core to submit messages. The browser sends a new chat to the creation route before it submits a message. Core opens Pi Durable with the model registry and checks workspace tool calls against the chat’s binding and approval. The faux provider runs the echo function in the host. <Source file="packages/server/src/app.ts" /> <Source file="packages/web/src/App.svelte" /> <Source file="packages/core/src/index.ts" /> <Source file="packages/core/src/models.ts" />
+Hono serves the static build and calls core to submit messages. The browser sends a new chat to the creation route before it submits a message. Core opens Pi Durable with the model registry and checks workspace tool calls against the chat’s binding and approval. The faux provider runs the echo function in the host. <Source file="packages/server/src/app.ts" /> <Source file="packages/web/src/lib/message-delivery.ts" /> <Source file="packages/core/src/index.ts" /> <Source file="packages/core/src/models.ts" />
 
 For each PDF it prepares, the host forks a new Node.js process running `pdf-worker.ts`. Parsing can block while it works, so the separate process keeps the server responsive and lets the parent kill a worker that exceeds its deadline. Inside that child process, a separate thread checks how much memory the process is using while the parser works. <Source file="packages/server/src/pdf.ts" /> <Source file="packages/server/src/pdf-worker.ts" />
 
@@ -237,7 +237,7 @@ The queue that orders message acceptance and the timers that enforce deadlines l
 
 A Node.js compile cache can also exist outside the data directory, under `~/.cache/pipal-node` on Linux when the startup checks allow it. That holds compiled code, while `durable.sqlite` holds your chats. <Source file="packages/server/src/start.mjs" />
 
-The server marks the session cookie HttpOnly. The browser can send it on requests, and page scripts cannot read it. The browser keeps the selected conversation in session storage. The appearance settings use local storage and can stay when the tab closes. <Source file="packages/server/src/app.ts" /> <Source file="packages/web/src/App.svelte" /> <Source file="packages/web/src/appearance-init.js" />
+The server marks the session cookie HttpOnly. The browser can send it on requests, and page scripts cannot read it. The browser keeps the selected conversation in session storage. The appearance settings use local storage and can stay when the tab closes. <Source file="packages/server/src/app.ts" /> <Source file="packages/web/src/lib/chat-workspace.svelte.ts" /> <Source file="packages/web/src/appearance-init.js" />
 
 </DeepDive>
 
@@ -297,7 +297,7 @@ Pi’s `edit` tool can read in one container and write in a second. The host wra
 
 An abrupt crash can leave a labeled container behind. After restart, Pipal tries to remove any leftovers before creating a new container. If removal fails and containers remain, the new call fails. A failed cleanup after a tool call also triggers a sweep on the next operation. Pipal starts Bash and ordinary file operations with `--network=none`. The optional `git_clone` tool uses a networked fetch container with only a staging subdirectory mounted, then publishes the checkout to the volume through an offline operation. <Source file="packages/server/src/project-shell.ts" />
 
-Both web extensions are enabled by default. Pipal’s instructions say to read a supplied public URL directly and use hosted search or `search_public_web` for discovery. The host tools need no API key. Keeping private material out of the query or URL remains an instruction to the model. <Source file="agents/chat.md" /> <Source file="packages/server/src/config.ts" />
+Both web extensions are enabled by default. Pipal’s instructions say to prefer the provider’s own tools, fall back to Exa when hosted search is unavailable and use Jina Reader only for page content it still needs. The host tools need no API key. Keeping private material out of the query or URL remains an instruction to the model. <Source file="agents/chat.md" /> <Source file="packages/server/src/config.ts" />
 
 </DeepDive>
 
@@ -327,7 +327,7 @@ Both web extensions are enabled by default. Pipal’s instructions say to read a
 
 <DeepDive title="Why this setup puts new projects under .pipal-projects">
 
-On the first Send, the browser asks the server to create the chat. Core opens the selected project over SSH before saving the chat and before the browser posts the message. A failed open prevents that chat from being created. The opt-in development workspace test reopens Pipal, reads a file written from an earlier chat, and reaches the service still running on Linux. <Source file="packages/web/src/App.svelte" /> <Source file="packages/core/src/index.ts" /> <Source file="packages/server/test/development-workspace.test.ts" />
+On the first Send, the browser asks the server to create the chat. Core opens the selected project over SSH before saving the chat and before the browser posts the message. A failed open prevents that chat from being created. The opt-in development workspace test reopens Pipal, reads a file written from an earlier chat, and reaches the service still running on Linux. <Source file="packages/web/src/lib/message-delivery.ts" /> <Source file="packages/core/src/index.ts" /> <Source file="packages/server/test/development-workspace.test.ts" />
 
 `projects` maps known names to Linux directories. If there is no `projects_root`, Pipal takes the first configured project as the base and puts projects named from chat under its `.pipal-projects` directory. With `projects_root` set, new project folders go directly under that directory. The runner on Linux creates the folder or reuses an existing directory with that name. A file or symbolic link already using the name blocks creation. <Source file="packages/server/src/development-workspace.ts" /> <Source file="packages/server/src/development-runner.mjs" />
 
@@ -409,7 +409,7 @@ When the foreground command ends or the SSH input closes, the runner kills its p
   />
 </Figure>
 
-Close the tab halfway through an answer and Pipal can finish without you. The tab was watching the work of answering your message, called a *run*. If you want to stop that work, use the chat’s Stop button. Ctrl+C in the server’s terminal starts shutdown. <Source file="packages/web/src/App.svelte" /> <Source file="packages/server/src/main.ts" />
+Close the tab halfway through an answer and Pipal can finish without you. The tab was watching the work of answering your message, called a *run*. If you want to stop that work, use the chat’s Stop button. Ctrl+C in the server’s terminal starts shutdown. <Source file="packages/web/src/lib/chat-workspace.svelte.ts" /> <Source file="packages/server/src/main.ts" />
 
 A [local background job](/the-development-workspace/#a-local-build-can-outlive-the-reply) has its own supervisor. While it runs, the supervisor saves the job’s status and latest output in `workspace-jobs/` so you can ask for them from another chat on that project. <Source file="packages/server/src/local-background-jobs.ts" /> <Source file="packages/server/src/local-background-worker.mjs" />
 

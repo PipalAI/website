@@ -2,7 +2,7 @@ import type { AnatomyProps, CompareProps, ExplorerProps, Lane, QuizProps, Step, 
 import type { StreamFrame } from '../../components/interactive/StreamPlayer.svelte';
 
 export const lanes: Lane[] = [
-  { id: 'tab', label: 'Browser', sub: 'App.svelte', layer: 'browser' },
+  { id: 'tab', label: 'Browser', sub: 'Composer.svelte', layer: 'browser' },
   { id: 'host', label: 'Hono', sub: 'app.ts', layer: 'server' },
   { id: 'core', label: 'Core', sub: 'index.ts', layer: 'core' },
   { id: 'pi', label: 'Pi Durable', layer: 'pi' },
@@ -17,7 +17,7 @@ export const send: Step[] = [
   {
     from: 'host', to: 'core', label: 'runtime.submit()', title: 'Hono hands the message to Core',
     body: 'The route reads the message body and passes its fields into the runtime. For a text-only send there are no uploads to prepare.',
-    code: { lang: 'ts', file: 'packages/server/src/app.ts', text: 'return c.json(await runtime.submit(\n  c.req.param(\'id\'), text, requestId, files, textFiles, timezone?.trim(),\n  workspaceRevision), 202);' },
+    code: { lang: 'ts', file: 'packages/server/src/app.ts', text: 'return c.json(await runtime.submit(\n  c.req.param(\'id\'), text, requestId, files, textFiles, timezone?.trim(),\n  workspaceRevision, steerId), 202);' },
   },
   {
     from: 'core', to: 'core', label: 'exclusive()', kind: 'self', title: 'Core takes its turn in the admission queue',
@@ -38,7 +38,7 @@ export const send: Step[] = [
   },
   {
     from: 'core', to: 'host', label: 'Submission receipt', kind: 'reply', title: 'Core returns the receipt',
-    body: 'The receipt carries the submission ID and the request ID. Hono uses it as the response body.',
+    body: 'The receipt identifies the submission and request. The message ID lets the browser match the saved entry to its preview. Hono uses it as the response body.',
   },
   {
     from: 'host', to: 'tab', label: '202 Accepted', kind: 'reply', title: 'The browser clears the sent draft',

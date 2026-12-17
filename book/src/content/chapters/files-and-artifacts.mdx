@@ -90,7 +90,7 @@ UTF-8 is a way of encoding text as bytes. A filename ending in `.txt` still has 
 
 </Aside>
 
-Press Send with a PDF and the browser posts its bytes to `POST /api/v1/uploads` before it submits the message. A new chat is created before the upload. The upload gives the file a randomly generated ID, which `POST /api/v1/conversations/:id/messages` carries in `attachmentIds`. If you're sending a text file, the message request carries the name and text in `textFiles`, and core adds a `File:` heading when it assembles the text for the model. <Source file="packages/web/src/App.svelte" /> <Source file="packages/core/src/contracts.ts" />
+Press Send with a PDF and the browser posts its bytes to `POST /api/v1/uploads` before it submits the message. A new chat is created before the upload. The upload gives the file a randomly generated ID, which `POST /api/v1/conversations/:id/messages` carries in `attachmentIds`. If you're sending a text file, the message request carries the name and text in `textFiles`, and core adds a `File:` heading when it assembles the text for the model. <Source file="packages/web/src/lib/message-delivery.ts" /> <Source file="packages/core/src/contracts.ts" />
 
 <Aside>
 
@@ -139,7 +139,10 @@ For a standalone image, `uploads.ts` asks the shared `pi-images` processor for a
 ```ts title="packages/core/src/index.ts" source
 for (;;) {
   const result = await exclusive(admit);
-  if (result.id !== undefined) return { id: String(result.id), requestId };
+  if (result.id !== undefined) {
+    // A steer can acquire an entry later. Keep its original receipt stable across retries.
+    return { id: String(result.id), requestId, ...(steerId === undefined && result.entry && { messageId: result.entry + '.0' }) };
+  }
   // …
   preparedFor = result.supportsImages;
   files = await result.prepare();

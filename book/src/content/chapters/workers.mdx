@@ -112,7 +112,7 @@ On startup Core calls `expire()` for each pending input, checking the parent and
 
 ## Approvals and cancellation stay attached to the child
 
-A child can ask for workspace approval while the parent continues working or is idle. Its request appears in the parent’s delegation row, with the child ID used when you decide it. The child pauses its budget for the approval. A parent waiting on that child can also suspend expiry while the child waits for the user; other independent children keep their own clocks. <Source file="packages/core/src/index.ts" /> <Source file="packages/web/src/App.svelte" />
+A child can ask for workspace approval while the parent continues working or is idle. Its request appears in the parent’s delegation row, with the child ID used when you decide it. The child pauses its budget for the approval. A parent waiting on that child can also suspend expiry while the child waits for the user; other independent children keep their own clocks. <Source file="packages/core/src/index.ts" /> <Source file="packages/web/src/lib/ConversationThread.svelte" />
 
 At creation a child can inherit a matching YOLO grant. At execution Core checks the parent’s delegation permission, then requires the parent and child to agree on both the workspace revision and YOLO scope for automatic approval. That comparison uses the parent chat’s own revision. A scheduled run in an earlier workspace cannot revive a child’s old grant. <Source file="packages/core/src/index.ts" />
 
