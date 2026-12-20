@@ -31,7 +31,8 @@ function openingTagEnd(source: string, start: number) {
 
 /** Remove MDX data while preserving line positions and the component boundaries. */
 export function maskMdxData(source: string) {
-  const bareTagEnd = /\s*\/?>/y;
+  // Only tags with expressions need the TSX parser. A quoted prop can contain ">".
+  const literalTagEnd = /(?:\s+[\w-]+(?:\s*=\s*(?:"[^"]*"|'[^']*'))?)*\s*\/?>/y;
   const syntax = /^(?:export|import)\s+|<([A-Za-z][\w.-]*)(?=[\s/>])|(`+)[^\n]*?\2/gm;
   let result = '';
   let cursor = 0;
@@ -40,12 +41,8 @@ export function maskMdxData(source: string) {
     let end = syntax.lastIndex;
     let replacement: string;
     if (match[1]) {
-      bareTagEnd.lastIndex = end;
-      if (bareTagEnd.test(source)) {
-        syntax.lastIndex = bareTagEnd.lastIndex;
-        continue;
-      }
-      const tagEnd = openingTagEnd(source, start);
+      literalTagEnd.lastIndex = end;
+      const tagEnd = literalTagEnd.test(source) ? literalTagEnd.lastIndex : openingTagEnd(source, start);
       if (!tagEnd || source[tagEnd - 1] !== '>') continue;
       const close = source[tagEnd - 2] === '/' ? tagEnd - 2 : tagEnd - 1;
       replacement = source.slice(start, end) + mask(source.slice(end, close)) + source.slice(close, tagEnd);

@@ -1,0 +1,48 @@
+/* Keep Fontsource's full ranges as fallbacks. The browser tries the later,
+   smaller faces first for characters in their unicode-range. */
+@import '@fontsource-variable/fraunces/opsz.css';
+@import '@fontsource-variable/literata/wght.css';
+@import '@fontsource-variable/literata/wght-italic.css';
+@import '@fontsource-variable/inter/wght.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
+
+@font-face {
+  font-family: 'Fraunces Variable';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../assets/fonts/fraunces.woff2') format('woff2');
+  unicode-range: U+20-21, U+26-29, U+2B-3A, U+3F, U+41-5A, U+61-7A, U+A0, U+B7, U+2013-2014, U+2018-2019, U+201C-201D, U+2026;
+}
+
+@font-face {
+  font-family: 'Literata Variable';
+  font-weight: 200 900;
+  font-display: swap;
+  src: url('../assets/fonts/literata.woff2') format('woff2');
+  unicode-range: U+20-7E, U+A0, U+A7, U+B7, U+D7, U+E9, U+2000-206F, U+2191, U+2193, U+2212;
+}
+
+@font-face {
+  font-family: 'Literata Variable';
+  font-style: italic;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url('../assets/fonts/literata-italic.woff2') format('woff2');
+  unicode-range: U+20-21, U+26-29, U+2B-3A, U+3F, U+41-5A, U+61-7A, U+A0, U+B7, U+2013-2014, U+2018-2019, U+201C-201D, U+2026;
+}
+
+@font-face {
+  font-family: 'Inter Variable';
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../assets/fonts/inter.woff2') format('woff2');
+  unicode-range: U+20-7E, U+A0, U+A7, U+B7, U+D7, U+E9, U+2000-206F, U+2191, U+2193, U+2212;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono Variable';
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('../assets/fonts/jetbrains-mono.woff2') format('woff2');
+  unicode-range: U+20-7E, U+A0, U+A7, U+B7, U+D7, U+E9, U+2000-206F, U+2191, U+2193, U+2212;
+}

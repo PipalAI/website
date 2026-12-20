@@ -10,25 +10,37 @@ const currentPart = current && chapterBySlug(current)?.part;
   <a class="eyebrow" href={href('/contents/')}>Contents</a>
   {parts.map(part => <section class:list={[{ 'spine-current-part': part.id === currentPart }]}>
     <h2><a href={href(`/part/${part.id}/`)}>{part.numeral && `${part.numeral} · `}{part.name}</a></h2>
-    <ChapterLinks part={part} current={current} compact />
+    <ChapterLinks part={part} current={current} />
   </section>)}
 </nav>
 <script>
-  for (const spine of document.querySelectorAll('.spine')) {
-    const active = spine.querySelector<HTMLElement>('[aria-current="page"]');
-    const heading = active?.closest('section')?.querySelector('h2');
-    const panel = spine.closest<HTMLElement>('.spine-panel, .contents-dialog');
-    if (!active || !heading || !panel) continue;
+  // Move the same navigation into the mobile drawer while it is open.
+  const spine = document.querySelector<HTMLElement>('.spine')!;
+  const sidebar = spine.parentElement!;
+  const drawer = document.querySelector<HTMLDialogElement>('[data-chapter-contents]')!;
+  document.querySelector('[data-open-contents]')!.addEventListener('click', () => {
+    drawer.append(spine);
+    drawer.showModal();
+  });
+  drawer.addEventListener('close', () => sidebar.append(spine));
+  drawer.addEventListener('click', event => { if (event.target === drawer) drawer.close(); });
 
+  const active = spine.querySelector<HTMLElement>('[aria-current="page"]');
+  const heading = active?.closest('section')?.querySelector('h2');
+  if (active && heading) {
     const reveal = () => {
+      const panel = spine.parentElement!;
       if (!panel.clientHeight) return;
-      const top = heading.getBoundingClientRect().top - panel.getBoundingClientRect().top;
-      const bottom = active.getBoundingClientRect().bottom - panel.getBoundingClientRect().top;
+      const offset = panel.getBoundingClientRect().top;
+      const top = heading.getBoundingClientRect().top - offset;
+      const bottom = active.getBoundingClientRect().bottom - offset;
       if (top < 0 || bottom > panel.clientHeight) {
         panel.scrollTop += (top + bottom - panel.clientHeight) / 2;
       }
     };
-    new ResizeObserver(reveal).observe(panel);
+    const observer = new ResizeObserver(reveal);
+    observer.observe(sidebar);
+    observer.observe(drawer);
     void document.fonts.ready.then(reveal);
   }
 </script>

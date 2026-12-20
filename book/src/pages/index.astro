@@ -19,7 +19,7 @@ import { href, pagePath } from '../lib/paths';
         <p class="cover-pitch">Pipal is a chat workspace you run yourself. One Node.js server process, one SQLite file for conversations, and an assistant that can pick up a half-finished answer after a crash. This book takes it apart, slowly. Start with the pictures. Open the deep dives when you want the source.</p>
         <div class="cover-actions">
           <a class="action" href={pagePath(chapters[0].slug)}>Start reading <Icon name="arrow" size={17} /></a>
-          {chapters.map(chapter => <a href={pagePath(chapter.slug)} data-continue={chapter.slug} hidden>Continue: {chapter.title}</a>)}
+          <a data-continue hidden>Continue: </a>
         </div>
       </div>
       <BookTree />

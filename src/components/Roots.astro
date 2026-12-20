@@ -15,7 +15,7 @@ const layers = [
 const halfWidth = 330;
 const depth = 212;
 const toSoil = ({ x, y }: Point) => ({ x: (x - rootLines.foot.x) * 2.4, y: (y - rootLines.foot.y) * 2.4 - 5 });
-const { roots } = growRoots({
+const roots = growRoots({
   seed: 21,
   foot: toSoil(rootLines.foot),
   seeds: [rootLines.left.map(toSoil), rootLines.tap.map(toSoil), rootLines.right.map(toSoil)],
@@ -28,7 +28,7 @@ const { roots } = growRoots({
 <section id="roots" class="earth section" aria-labelledby="roots-title">
   <div class="root-plate" aria-hidden="true">
     <svg viewBox={`${-halfWidth} 0 ${2 * halfWidth} ${depth}`} aria-hidden="true">
-      {roots.map(({ d }) => <path d={d} />)}
+      {roots.map(d => <path d={d} />)}
     </svg>
   </div>
   <div class="wrap root-content">

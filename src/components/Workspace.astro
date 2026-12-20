@@ -1,5 +1,7 @@
 ---
-import { asset, links } from '../data/site';
+import { Image } from 'astro:assets';
+import chat from '../../public/new-chat.png';
+import { links } from '../data/site';
 ---
 
 <section id="workspace" class="section wrap" aria-labelledby="workspace-title">
@@ -12,8 +14,8 @@ import { asset, links } from '../data/site';
   </header>
 
   <figure>
-    <img
-      src={asset('/new-chat.png')} width="2400" height="1380" loading="lazy" decoding="async"
+    <Image
+      src={chat} format="webp" widths={[480, 800, chat.width]} sizes="auto, 100vw"
       alt="Pipal’s new chat screen with recent chats in the sidebar, a model and workspace summary, and a draft asking for release notes from Git commits."
     />
     <figcaption>Everforest with Fira Code.</figcaption>

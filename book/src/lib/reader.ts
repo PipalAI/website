@@ -58,17 +58,31 @@ function readChapters(): string[] {
     return Array.isArray(value) ? value.filter(entry => typeof entry === 'string') : [];
   } catch { return []; }
 }
+const chapterLinks = document.querySelectorAll<HTMLAnchorElement>('[data-chapter-link]');
+const readMark = document.querySelector<HTMLTemplateElement>('#read-mark')!;
 function showReadMarks() {
   const read = new Set(readChapters());
-  for (const mark of document.querySelectorAll<HTMLElement>('[data-read-mark]')) mark.hidden = !read.has(mark.dataset.readMark!);
+  for (const link of chapterLinks) {
+    const mark = link.querySelector('.read-mark');
+    if (!read.has(link.dataset.chapterLink!)) mark?.remove();
+    else if (!mark) link.append(readMark.content.cloneNode(true));
+  }
 }
 showReadMarks();
 window.addEventListener('storage', event => {
   if (event.key === storage.read || event.key === null) showReadMarks();
 });
 
-const last = get(storage.last);
-for (const link of document.querySelectorAll<HTMLElement>('[data-continue]')) link.hidden = link.dataset.continue !== last;
+const resume = document.querySelector<HTMLAnchorElement>('[data-continue]');
+if (resume) {
+  const last = get(storage.last);
+  const link = [...chapterLinks].find(link => link.dataset.chapterLink === last);
+  if (link) {
+    resume.href = link.href;
+    resume.append(link.querySelector('.entry-title')!.textContent!);
+    resume.hidden = false;
+  }
+}
 
 const article = document.querySelector<HTMLElement>('.chapter-article');
 const slug = article?.dataset.chapterSlug;
@@ -85,24 +99,20 @@ if (slug && end && article) {
   observer.observe(end);
 }
 
-if (article) {
-  const progress = document.querySelector<HTMLElement>('[data-reading-progress]');
-  if (progress) {
-    const update = () => {
-      const bounds = article.getBoundingClientRect();
-      const distance = Math.max(1, bounds.height + bounds.top + window.scrollY - window.innerHeight);
-      progress.style.scale = `${Math.min(1, window.scrollY / distance)} 1`;
-    };
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    new ResizeObserver(update).observe(article);
+const progress = document.querySelector<HTMLElement>('[data-reading-progress]');
+if (article && progress) {
+  let distance = 1;
+  const update = () => {
+    progress.style.scale = `${Math.min(1, window.scrollY / distance)} 1`;
+  };
+  const measure = () => {
+    distance = Math.max(1, article.getBoundingClientRect().bottom + window.scrollY - window.innerHeight);
     update();
-  }
+  };
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', measure);
+  new ResizeObserver(measure).observe(article);
 }
-
-const contents = document.querySelector<HTMLDialogElement>('[data-chapter-contents]');
-document.querySelector('[data-open-contents]')?.addEventListener('click', () => contents?.showModal());
-contents?.addEventListener('click', event => { if (event.target === contents) contents.close(); });
 
 interface SearchMatch { url: string; excerpt: string; title?: string }
 interface SearchPage extends SearchMatch { meta: { title?: string }; sub_results?: SearchMatch[] }
@@ -158,7 +168,10 @@ if (search) {
     if (!query) return;
     timer = setTimeout(async () => {
       try {
-        const found = await (await loadIndex()).search(query);
+        const pagefind = await loadIndex();
+        if (current !== sequence) return;
+        const found = await pagefind.search(query);
+        if (current !== sequence) return;
         const pages = await Promise.all(found.results.slice(0, 12).map(result => result.data()));
         if (current !== sequence) return;
         status.textContent = found.results.length

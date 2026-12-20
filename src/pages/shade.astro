@@ -1,5 +1,6 @@
 ---
-import '@fontsource-variable/fraunces/opsz-italic.css';
+import { Image } from 'astro:assets';
+import notes from '../../public/shade-assets/notes.png';
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -19,7 +20,6 @@ const image = {
   path: asset('/shade-assets/social-preview.png'), width: 1200, height: 630,
   alt: 'Shade, built into Pipal. 17 palettes and a Markdown notebook. A dotted peepal tree and swatches show the Everforest colors.'
 };
-const notes = asset('/shade-assets/notes.png');
 ---
 
 <Base title="Shade" {image}
@@ -78,9 +78,9 @@ const notes = asset('/shade-assets/notes.png');
         <h2 id="notes-title">Keep a passage <em>and its source.</em></h2>
         <p>Select a few lines in a reply and choose <strong>Save note</strong>. Shade keeps a link back to the message, so you can return to the conversation later.</p>
       </header>
-      <a class="notebook-shot" href={notes}>
+      <a class="notebook-shot" href={asset('/shade-assets/notes.png')}>
         <figure>
-          <img src={notes} width="1280" height="768" loading="lazy" decoding="async"
+          <Image src={notes} format="webp"
             alt="A Markdown checklist open in Notes beside a new Pipal chat. Two tasks are checked and one is left to try on mobile." />
           <figcaption>Catppuccin Latte with JetBrains Mono <Icon name="external" size={17} /></figcaption>
         </figure>

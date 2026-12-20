@@ -58,6 +58,20 @@ The manuscript, reading interface, and book tools live in [book/](book/).
 
 Use the book’s pinned Pipal source when refreshing the screenshots. `public/new-chat.png` comes from Pipal’s README. The screenshots and licenses in `public/shade-assets/` and the Fira Code font in `src/assets/` come from `packages/web/src/extensions/shade/`. Check the names in `src/data/shade.ts` and colors in `src/styles/tokens.css` against Shade’s `themes/` directory.
 
+## Fonts
+
+The site uses [six small variable fonts](src/assets/fonts/) from the pinned Fontsource packages. The book shares five of them. For characters outside these subsets, the browser loads the original fonts on demand. See the [font licenses](public/fonts-LICENSE.txt).
+
+To refresh a subset, use the Latin WOFF2 file in `node_modules/@fontsource-variable/<family>/files/`. Choose `opsz` for Fraunces and `wght` for the other families. Match the style and copy the `unicode-range` from [fonts.css](src/styles/fonts.css) or, for Fraunces italic, [base.css](src/styles/base.css).
+
+This command rebuilds Inter. Only the refresh step needs FontTools.
+
+```sh
+uvx --from 'fonttools[woff]==4.69.1' pyftsubset node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2 \
+  --unicodes='U+20-7E,U+A0,U+A7,U+B7,U+D7,U+E9,U+2000-206F,U+2191,U+2193,U+2212' \
+  --layout-features='*' --flavor=woff2 --output-file=src/assets/fonts/inter.woff2
+```
+
 ## Social previews
 
 `src/components/PageMeta.astro` writes the Open Graph and Twitter tags for both sites. The homepage uses `public/og.png`. The [book cover](book/README.md#repository-artwork) appears on book links with the title and summary of the page you share.

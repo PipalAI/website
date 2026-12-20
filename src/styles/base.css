@@ -1,3 +1,14 @@
+@import '@fontsource-variable/fraunces/opsz-italic.css';
+
+@font-face {
+  font-family: 'Fraunces Variable';
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../assets/fonts/fraunces-italic.woff2') format('woff2');
+  unicode-range: U+20-21, U+26-29, U+2B-3A, U+3F, U+41-5A, U+61-7A, U+A0, U+B7, U+2013-2014, U+2018-2019, U+201C-201D, U+2026;
+}
+
 /* Element defaults and the few classes every section shares. */
 
 *, *::before, *::after { box-sizing: border-box; }

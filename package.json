@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "ASTRO_DEV_BACKGROUND=0 pnpm --recursive --include-workspace-root --parallel run dev:serve",
     "dev:serve": "astro dev",
-    "build": "astro build && BOOK_SITE= BOOK_BASE= BOOK_OUT_DIR= pnpm --filter pipal-book build",
+    "build": "astro build && BOOK_SITE= BOOK_BASE= BOOK_OUT_DIR= PIPAL_SITE_BUILD=1 pnpm --filter pipal-book build",
     "preview": "astro preview",
     "check": "astro check && pnpm --filter pipal-book check"
   },

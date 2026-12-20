@@ -1,14 +1,11 @@
 ---
-import '@fontsource-variable/fraunces/opsz.css';
-import '@fontsource-variable/literata/wght.css';
-import '@fontsource-variable/literata/wght-italic.css';
-import '@fontsource-variable/inter/wght.css';
-import '@fontsource-variable/jetbrains-mono/wght.css';
+import Fonts from '../../../src/components/Fonts.astro';
 import '../styles/tokens.css';
 import tokens from '../styles/tokens.css?raw';
 import '../styles/book.css';
 import PageMeta from '../../../src/components/PageMeta.astro';
 import Header from '../components/book/Header.astro';
+import Icon from '../components/book/Icon.astro';
 import Search from '../components/book/Search.astro';
 import { book, pipal } from '../data/book';
 import { href } from '../lib/paths';
@@ -26,6 +23,7 @@ const [day, night] = [...tokens.matchAll(/--paper:\s*(#[a-f0-9]+);/gi)].map(matc
 <html lang="en" data-theme="light" data-depth="tour">
   <head>
     <meta charset="utf-8" />
+    <Fonts />
     <meta name="theme-color" content={day} data-dark={night} />
     <script is:inline>
       (() => {
@@ -67,6 +65,9 @@ const [day, night] = [...tokens.matchAll(/--paper:\s*(#[a-f0-9]+);/gi)].map(matc
       <a class="revision" href={`${pipal.repo}/tree/${pipal.commit}`}>Pipal <code>{pipal.commit.slice(0, 7)}</code></a>
     </footer>
     <Search />
+    <template id="read-mark">
+      <span class="read-mark"><Icon name="leaf" size={15} /><span class="visually-hidden">Read</span></span>
+    </template>
     <script>
       import '../lib/reader';
     </script>

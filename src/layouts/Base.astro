@@ -1,9 +1,5 @@
 ---
-import '@fontsource-variable/fraunces/opsz.css';
-import '@fontsource-variable/literata/wght.css';
-import '@fontsource-variable/literata/wght-italic.css';
-import '@fontsource-variable/inter/wght.css';
-import '@fontsource-variable/jetbrains-mono/wght.css';
+import Fonts from '../components/Fonts.astro';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import PageMeta, { type PreviewImage } from '../components/PageMeta.astro';
@@ -27,6 +23,7 @@ const image = Astro.props.image ?? {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Fonts />
     <meta name="theme-color" content="#faf7f0" data-dark="#151816" />
     <script is:inline>
       (() => {

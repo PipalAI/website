@@ -2,6 +2,7 @@
 // Every request to http://book.test is answered from the dist directory.
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve, sep } from 'node:path';
+import { bookBase as siteBookBase, siteBase } from '../../../site.config.mjs';
 import { base as bookBase, outDir } from '../../site.config.mjs';
 
 export const origin = 'http://book.test';
@@ -18,12 +19,14 @@ const types = {
  * @param {{ dist?: string, base?: string }} [options] base is the site's base path, such as "/" or "/pipal-book/".
  */
 export async function serveDist(context, { dist = outDir, base = bookBase } = {}) {
-  const root = resolve(dist);
-  const prefix = base.endsWith('/') ? base : base + '/';
+  // The combined build serves shared fonts from the site's asset directory.
+  const combined = dist === '../dist/book' && base === siteBookBase;
+  const root = resolve(combined ? '../dist' : dist);
+  const prefix = combined ? siteBase : base.replace(/\/?$/, '/');
   await context.route(origin + '/**', async route => {
     const path = decodeURIComponent(new URL(route.request().url()).pathname);
     const notFound = async () => route.fulfill({
-      status: 404, contentType: types['.html'], body: await readFile(join(root, '404.html')).catch(() => 'Not found')
+      status: 404, contentType: types['.html'], body: await readFile(join(dist, '404.html')).catch(() => 'Not found')
     });
     if (!(path + '/').startsWith(prefix)) return notFound();
     let file = normalize(join(root, path.slice(prefix.length - 1)));

@@ -11,7 +11,7 @@ const ground = 65.6;
 const spread = 760;
 const depth = 330;
 const onPlate = (p: Point) => ({ x: (p.x - 40) * scale, y: (p.y - ground) * scale });
-const { roots } = growRoots({
+const roots = growRoots({
   seed: 7,
   foot: onPlate(rootLines.foot),
   seeds: [rootLines.left.map(onPlate), rootLines.tap.map(onPlate), rootLines.right.map(onPlate)],
@@ -49,7 +49,7 @@ const { roots } = growRoots({
             <circle class="growth-front" cy={onPlate(rootLines.foot).y} r={spread / .9} fill="url(#hero-root-edge)" />
           </mask>
         </defs>
-        <path class="wood" mask="url(#hero-root-growth)" d={roots.map(root => root.d).join('')} />
+        <path class="wood" mask="url(#hero-root-growth)" d={roots.join('')} />
         <g class="tree" transform={`translate(${-40 * scale} ${-ground * scale}) scale(${scale})`}>
           <path class="wood" d={trunk} />
           {leaves.map(({ name, joint, blade, rib, veins }) => (
